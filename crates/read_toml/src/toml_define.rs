@@ -5,7 +5,6 @@ use std::collections::HashMap;
 pub struct MainData {
     name: String,
     version: String,
-    main: String,
     pub metadata: Option<MetaData>,
 }
 
@@ -16,10 +15,6 @@ impl MainData {
 
     pub(crate) fn version(&self) -> String {
         self.version.to_owned()
-    }
-
-    pub(crate) fn main_tex_path(&self) -> String {
-        self.main.to_owned()
     }
 }
 
@@ -53,6 +48,10 @@ impl BuildInfo {
 
     pub fn path(&self) -> String {
         self.path.to_owned()
+    }
+
+    pub fn shell_escape(&self) -> bool {
+        self.shell_escape
     }
 }
 

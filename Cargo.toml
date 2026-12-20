@@ -5,3 +5,5 @@ members = ["app", "crates/read_toml", "crates/utils"]
 [workspace.dependencies]
 read_toml = {path = "crates/read_toml"}
 utils = {path = "crates/utils"}
+
+thiserror = "2.0.21"

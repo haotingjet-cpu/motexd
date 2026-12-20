@@ -31,10 +31,6 @@ impl ProjectConfig {
         self.project.version()
     }
 
-    pub fn tex_path(&self) -> String {
-        self.project.main_tex_path()
-    }
-
     pub fn authors(&self) -> Vec<String> {
         if let Some(a) = &self.project.metadata {
             a.author()
@@ -66,6 +62,10 @@ impl ProjectConfig {
         } else {
             None
         }
+    }
+
+    pub fn shell_escape(&self) -> bool {
+        self.build.shell_escape()
     }
 
     pub fn get_dependences(&self) -> Vec<utils::DependencesVec> {

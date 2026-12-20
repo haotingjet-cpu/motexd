@@ -6,3 +6,5 @@ edition = "2024"
 [dependencies]
 read_toml = {workspace = true}
 utils = {workspace = true}
+thiserror = {workspace = true}
+owo-colors = "4.4.2"

@@ -1,10 +1,9 @@
 [project]
 name = "project_name"
 version = "0.0.1"
-main = "src/main.tex"
 
 [project.metadata]
-author = ["your_name"]
+author = ["your_name", 'he']
 doi = ""
 
 [build]

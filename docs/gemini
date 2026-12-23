@@ -1,0 +1,31 @@
+[project]
+name = "project_name"
+version = "0.1.0"
+
+[project.metadata]
+authors = ["your_name", "co_author"] # 參考 Cargo 慣例使用複數 authors
+title = "文件標題"
+# doi = ""
+
+[build]
+engine = "xelatex"          # 支援 xelatex | lualatex | pdflatex
+entry = "src/main.tex"      # 主編譯入口
+temp_dir = ".motexd"        # 中間暫存檔目錄 (.aux, .log)
+out_dir = "dist"            # 最終乾淨 PDF 輸出目錄
+shell_escape = false        # 安全性考量預設關閉（使用 minted 等套件時可開啟）
+
+[chinese]
+preset = "tw-academic"      # 預設中文排版風格 (tw-academic | cn-standard | custom)
+# 若 preset = "custom"，可指定跨平台字體備援順序（由左至右自動偵測本機可用字體）
+main_font = ["Times New Roman", "Liberation Serif"]
+cjk_main_font = ["DFKai-SB", "BiauKai", "TW-Kai", "Noto Serif CJK TC"] # 標楷體跨平台自動映射
+cjk_sans_font = ["Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC"]
+
+[bib]
+backend = "biber"           # biber | bibtex（決定編譯管線呼叫哪個工具）
+paths = ["src/references.bib"]
+
+[dependencies]
+tikz = "3.1.10"
+# Motexd 可在編譯前自動生成 .motexd/motexd_deps.sty 並自動注入以下選項
+biblatex = { version = "3.23", options = { style = "apa" } }

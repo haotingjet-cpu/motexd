@@ -1,14 +1,18 @@
 use std::{error::Error, path::Path};
 
-mod construct;
+mod commands;
+mod ops;
 mod project;
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let toml_path = Path::new("C:/rust/motexd/test/latex/Motexd.toml");
+    let parent_dir = Path::new("C:/rust/motexd/test/");
+    let name = "latex".to_owned();
+    let opts = ops::NewOptions {
+        parent_folder: parent_dir.to_path_buf(),
+        name,
+    };
 
-    let project_meta = project::ProjectMeta::init_from_path(toml_path)?;
-    project_meta.display();
-    construct::construct(toml_path.parent().unwrap())?;
-    // let _file = construct::create_file_with_dirs(tex_path)?;
+    commands::new::exec(&opts)?;
+
     Ok(())
 }

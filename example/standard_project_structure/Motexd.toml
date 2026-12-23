@@ -4,16 +4,19 @@ version = "0.0.1"
 
 [project.metadata]
 author = ["your_name", 'he']
-doi = ""
+doi = "doi"
 
 [build]
-engine = "lualatex"
-path = "./build"
+engine = "xelatex"
+entry = "src/main.tex"
+temp_dir = "motexd"
+dist = "dist/"
 shell_escape = false
 
 [bib]
-path = ["references.bib"]
+path = ["src/references.bib"]
+backend = "biber"
 
 [dependencies]
 tikz = "3.1.10"
-biblatex = {version = "3.23", options = {backend="biber", style = "apa"}}
+biblatex = {version = "3.23", options = { style = "apa"}}

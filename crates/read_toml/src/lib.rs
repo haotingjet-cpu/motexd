@@ -52,13 +52,29 @@ impl ProjectConfig {
         self.build.compiler()
     }
 
-    pub fn cache_dir_path(&self) -> String {
-        self.build.path()
+    pub fn entry(&self) -> Option<String> {
+        self.build.entry()
     }
 
-    pub fn bib_path(&self) -> Option<Vec<String>> {
+    pub fn dist(&self) -> Option<String> {
+        self.build.dist()
+    }
+
+    pub fn cache_dir_path(&self) -> Option<String> {
+        self.build.temp_dir()
+    }
+
+    pub fn bib_path(&self) -> Vec<String> {
         if let Some(b) = &self.bib {
-            Some(b.bib_path())
+            b.bib_path().unwrap_or_default()
+        } else {
+            vec![]
+        }
+    }
+
+    pub fn bib_baackend(&self) -> Option<String> {
+        if let Some(b) = &self.bib {
+            Some(b.backend())
         } else {
             None
         }

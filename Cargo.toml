@@ -7,3 +7,4 @@ read_toml = {path = "crates/read_toml"}
 utils = {path = "crates/utils"}
 
 thiserror = "2.0.21"
+clap = { version = "4.6.10", features = ["derive"] }

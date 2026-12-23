@@ -1,7 +1,7 @@
 use std::{error::Error, path::Path};
 
 #[derive(Debug)]
-pub struct ProjectMeta {
+pub struct ProjectConfiguration {
     pub name: String,
     pub version: String,
     pub authors: Vec<String>,
@@ -9,27 +9,37 @@ pub struct ProjectMeta {
     pub compiler: SupportedCompiler,
     pub shell_escape: bool,
     pub cache_dir_path: String,
-    pub bib_path: Option<Vec<String>>,
+    pub entry: String,
+    pub dist: String,
+    pub bib_path: Vec<String>,
+    pub bib_backend: Option<String>,
     pub dependences: Vec<utils::DependencesVec>,
 }
 
-impl ProjectMeta {
+impl ProjectConfiguration {
     pub fn init_from_path<P: AsRef<Path>>(path: P) -> Result<Self, Box<dyn Error>> {
         use read_toml::read_toml;
         let config = read_toml(path).unwrap();
 
         let compiler = SupportedCompiler::from_string(config.compiler())?;
 
-        let project = ProjectMeta {
+        let project = ProjectConfiguration {
             name: config.name(),
             version: config.version(),
             authors: config.authors(),
-            doi: config.doi().unwrap_or("".to_owned()),
+            doi: config.doi().unwrap_or_default(),
             compiler,
             shell_escape: config.shell_escape(),
-            cache_dir_path: config.cache_dir_path(),
+            cache_dir_path: config
+                .cache_dir_path()
+                .unwrap_or_else(|| "./motexd".to_owned()),
             bib_path: config.bib_path(),
+            bib_backend: config.bib_baackend(),
             dependences: config.get_dependences(),
+            entry: config
+                .entry()
+                .unwrap_or_else(|| "./src/main.tex".to_owned()),
+            dist: config.dist().unwrap_or_else(|| "./dist".to_owned()),
         };
 
         Ok(project)
@@ -58,7 +68,14 @@ impl ProjectMeta {
             }
 
             println!("{}", colerize("compiler    ", self.compiler.to_string()));
+            println!("{}", colerize("temp dir    ", &self.cache_dir_path));
+            println!("{}", colerize("dist        ", &self.dist));
+            println!("{}", colerize("entry       ", &self.entry));
             println!("{}", colerize("shell_escape", if self.shell_escape { "true" } else { "false" }));
+        if let Some(backend) = &self.bib_backend {
+            println!("{}", colerize("bib backend ", backend));
+            println!("{}", colerize("bib path    ", &("[".to_owned() + &self.bib_path.join(", ") + "]")));
+        };
             println!("{}","╰─────────────────────────────────────────╯".bright_cyan());
         };
         self

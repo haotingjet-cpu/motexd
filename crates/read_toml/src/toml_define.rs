@@ -36,9 +36,11 @@ impl MetaData {
 
 #[derive(Deserialize, Debug)]
 pub struct BuildInfo {
-    pub engine: String,
-    pub path: String,
-    pub shell_escape: bool,
+    engine: String,
+    entry: Option<String>,
+    temp_dir: Option<String>,
+    dist: Option<String>,
+    shell_escape: bool,
 }
 
 impl BuildInfo {
@@ -46,23 +48,34 @@ impl BuildInfo {
         self.engine.to_owned()
     }
 
-    pub fn path(&self) -> String {
-        self.path.to_owned()
+    pub fn temp_dir(&self) -> Option<String> {
+        self.temp_dir.to_owned()
+    }
+    pub fn dist(&self) -> Option<String> {
+        self.dist.to_owned()
     }
 
     pub fn shell_escape(&self) -> bool {
         self.shell_escape
     }
+
+    pub fn entry(&self) -> Option<String> {
+        self.entry.clone()
+    }
 }
 
 #[derive(Deserialize, Debug)]
 pub struct BibInfo {
-    path: Vec<String>,
+    path: Option<Vec<String>>,
+    backend: String,
 }
 
 impl BibInfo {
-    pub(crate) fn bib_path(&self) -> Vec<String> {
+    pub(crate) fn bib_path(&self) -> Option<Vec<String>> {
         self.path.to_owned()
+    }
+    pub(crate) fn backend(&self) -> String {
+        self.backend.to_owned()
     }
 }
 

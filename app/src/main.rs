@@ -7,21 +7,14 @@ use clap::Command;
 
 use crate::project::ProjectConfiguration;
 
+mod cli;
 mod commands;
 mod ops;
 mod project;
 
-fn cli() -> Command {
-    Command::new("motexd")
-        .about("latex 專案管理器")
-        .subcommand_required(true)
-        .arg_required_else_help(true)
-        .subcommands(commands::builtin())
-}
-
 fn main() -> Result<(), Box<dyn Error>> {
-    let arg_match = cli().get_matches();
-    let parent_dir: PathBuf = Path::new("C:/rust/motexd/test/").to_path_buf();
+    let arg_match = cli::cli().get_matches();
+    let parent_dir: PathBuf = std::env::current_dir()?;
     let name = "latex";
     let project_config = ProjectConfiguration::new(name, parent_dir);
 

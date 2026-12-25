@@ -20,7 +20,7 @@ pub fn new(gctx: &mut GlobalContext, opts: &NewOptions) -> Result<(), Box<dyn Er
         ))
         .expect("只能設定一次".into());
 
-    let project = gctx.project_config.get().map(|a| a.display()).unwrap();
+    let project = gctx.project_config.get().unwrap();
 
     let mut toml_file = OpenOptions::new().read(true).write(true).open(
         opts.parent_folder
@@ -29,6 +29,14 @@ pub fn new(gctx: &mut GlobalContext, opts: &NewOptions) -> Result<(), Box<dyn Er
     )?;
 
     construct_toml_file(&mut toml_file, &project.name);
+
+    let mut gitignore_file = OpenOptions::new().read(true).write(true).open(
+        opts.parent_folder
+            .join(&opts.name)
+            .join(Path::new(".gitignore")),
+    )?;
+
+    construct_gitignore(&mut gitignore_file);
 
     Ok(())
 }
@@ -64,4 +72,12 @@ pub fn construct_toml_file(toml_file: &mut File, name: &str) {
     let defalt_toml = create_defalt_template(name);
 
     toml_file.write_all(defalt_toml.as_bytes()).unwrap();
+}
+
+pub fn construct_gitignore(gitignore_file: &mut File) {
+    use docs::defalt_template::GITIGNORE_TEMPLATE;
+
+    gitignore_file
+        .write_all(GITIGNORE_TEMPLATE.as_bytes())
+        .unwrap();
 }

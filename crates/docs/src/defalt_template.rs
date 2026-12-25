@@ -1,6 +1,6 @@
 use toml_edit::{DocumentMut, value};
 
-pub const TEMPLATE: &str = r#"[project]
+pub const TOML_TEMPLATE: &str = r#"[project]
 name = "project_name"
 version = "0.0.1"
 
@@ -18,9 +18,12 @@ shell_escape = false
 "#;
 
 pub fn create_defalt_template(name: &str) -> String {
-    let mut document = TEMPLATE.parse::<DocumentMut>().unwrap();
+    let mut document = TOML_TEMPLATE.parse::<DocumentMut>().unwrap();
 
     document["project"]["name"] = value(name);
 
     document.to_string()
 }
+
+pub const GITIGNORE_TEMPLATE: &str = r#"motexd/*
+!motexd/package_use.tex"#;

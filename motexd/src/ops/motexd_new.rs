@@ -1,6 +1,7 @@
 use crate::GlobalContext;
-use crate::project::ProjectConfiguration;
+use crate::context::project::ProjectConfiguration;
 use std::fs::{File, OpenOptions};
+use std::io::Write;
 use std::path::Path;
 use std::{error::Error, path::PathBuf};
 use utils::construct::construct;
@@ -27,7 +28,7 @@ pub fn new(gctx: &mut GlobalContext, opts: &NewOptions) -> Result<(), Box<dyn Er
             .join(Path::new("Motexd.toml")),
     )?;
 
-    construct_toml_file(&mut toml_file, project);
+    construct_toml_file(&mut toml_file, &project.name);
 
     Ok(())
 }
@@ -58,4 +59,9 @@ fn create_files(opts: &NewOptions) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-pub fn construct_toml_file(toml_file: &mut File, p_config: &ProjectConfiguration) {}
+pub fn construct_toml_file(toml_file: &mut File, name: &str) {
+    use docs::create_defalt_template;
+    let defalt_toml = create_defalt_template(name);
+
+    toml_file.write_all(defalt_toml.as_bytes()).unwrap();
+}

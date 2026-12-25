@@ -1,5 +1,5 @@
 [package]
-name = "read_toml"
+name = "docs"
 version = "0.1.0"
 edition = "2024"
 
@@ -8,3 +8,4 @@ utils = {workspace = true}
 
 serde = { version = "1.0.230", features = ["derive"] }
 toml = "1.2.3"
+toml_edit = "0.25.22"

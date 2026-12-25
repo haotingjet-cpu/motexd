@@ -40,7 +40,7 @@ impl ProjectConfiguration {
 impl ProjectConfiguration {
     #[allow(dead_code)]
     pub fn init_from_path(path: PathBuf) -> Result<Self, Box<dyn Error>> {
-        use read_toml::read_toml;
+        use docs::read_toml;
         let config = read_toml(&path).unwrap();
 
         let compiler = SupportedCompiler::from_string(config.compiler())?;

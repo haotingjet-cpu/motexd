@@ -1,6 +1,8 @@
 use std::{path::PathBuf, sync::OnceLock};
 
-use crate::project::ProjectConfiguration;
+use project::ProjectConfiguration;
+
+pub mod project;
 
 pub struct GlobalContext {
     pub project_config: OnceLock<ProjectConfiguration>,

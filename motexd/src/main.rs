@@ -6,7 +6,6 @@ mod cli;
 mod commands;
 mod context;
 mod ops;
-mod project;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let arg_match = cli::cli().get_matches();

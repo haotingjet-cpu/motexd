@@ -3,8 +3,8 @@ use std::collections::HashMap;
 
 #[derive(Deserialize, Debug)]
 pub struct MainData {
-    name: String,
-    version: String,
+    pub name: String,
+    pub version: String,
     pub metadata: Option<MetaData>,
 }
 
@@ -36,11 +36,11 @@ impl MetaData {
 
 #[derive(Deserialize, Debug)]
 pub struct BuildInfo {
-    engine: String,
-    entry: Option<String>,
-    temp_dir: Option<String>,
-    dist: Option<String>,
-    shell_escape: bool,
+    pub engine: String,
+    pub entry: Option<String>,
+    pub temp_dir: Option<String>,
+    pub dist: Option<String>,
+    pub shell_escape: bool,
 }
 
 impl BuildInfo {
@@ -66,8 +66,8 @@ impl BuildInfo {
 
 #[derive(Deserialize, Debug)]
 pub struct BibInfo {
-    path: Option<Vec<String>>,
-    backend: String,
+    pub path: Option<Vec<String>>,
+    pub backend: String,
 }
 
 impl BibInfo {

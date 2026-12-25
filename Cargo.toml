@@ -1,9 +1,9 @@
 [workspace]
 resolver = "3"
-members = ["motexd", "crates/read_toml", "crates/utils"]
+members = ["motexd", "crates/docs", "crates/utils"]
 
 [workspace.dependencies]
-read_toml = {path = "crates/read_toml"}
+docs = {path = "crates/docs"}
 utils = {path = "crates/utils"}
 
 # thiserror = "2.0.21"

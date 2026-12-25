@@ -1,10 +1,12 @@
+pub use crate::defalt_template::create_defalt_template;
+
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::{error::Error, fs, path::Path};
 use toml;
 
-mod toml_define;
-
+pub mod defalt_template;
+pub mod toml_define;
 use toml_define::{BibInfo, BuildInfo, Dependences, MainData};
 
 pub fn read_toml<P: AsRef<Path>>(path: P) -> Result<ProjectConfig, Box<dyn Error>> {

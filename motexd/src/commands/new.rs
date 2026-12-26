@@ -13,7 +13,7 @@ pub fn cli() -> Command {
     )
 }
 
-pub fn exec(gctx: &mut GlobalContext, arg_matches: &ArgMatches) -> Result<(), Box<dyn Error>> {
+pub fn exec(gctx: &GlobalContext, arg_matches: &ArgMatches) -> Result<(), Box<dyn Error>> {
     let path = arg_matches.get_one::<PathBuf>("path").unwrap().to_owned();
 
     let new_options = {

@@ -3,7 +3,7 @@ use command_prelude::*;
 pub mod command_prelude;
 pub mod new;
 
-pub type Exec = fn(&mut GlobalContext, &ArgMatches) -> Result<(), Box<dyn Error>>;
+pub type Exec = fn(&GlobalContext, &ArgMatches) -> Result<(), Box<dyn Error>>;
 
 pub fn builtin() -> Vec<Command> {
     vec![self::new::cli()]

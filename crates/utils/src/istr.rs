@@ -6,6 +6,10 @@ pub struct Istr {
 }
 
 impl Istr {
+    pub fn i() -> Self {
+        Self::from(" ")
+    }
+
     pub fn new() -> Self {
         Istr { word: None }
     }
@@ -15,9 +19,8 @@ impl Istr {
             let mut result = String::with_capacity(s.len() + 16);
 
             for line in s.split_inclusive('\n') {
-                // 如果行首已經是 '#'（想忽略行首空白可用 line.trim_start().starts_with('#')）
-                if !line.starts_with('#') {
-                    result.push_str("# ");
+                if !line.starts_with('%') {
+                    result.push_str("% ");
                 }
                 result.push_str(line);
             }
@@ -31,7 +34,13 @@ impl Istr {
 
 impl<'a> Istr {
     pub fn as_str(&'a self) -> &'a str {
-        self.word.as_ref().map(|a| a.as_str()).unwrap_or("")
+        self.word.as_ref().map(|a| a.as_str()).unwrap_or_default()
+    }
+}
+
+impl Default for Istr {
+    fn default() -> Self {
+        Self { word: None }
     }
 }
 
@@ -70,7 +79,7 @@ impl Add for Istr {
         match (self.word, rhs.word) {
             (None, other) | (other, None) => Self { word: other },
             (Some(a), Some(b)) => Self {
-                word: Some(format!("{a}\n{b}")), // 這邊已知非空，直接包 Some 即可，省去一次空字串檢查
+                word: Some(format!("{a}\n{b}")),
             },
         }
     }

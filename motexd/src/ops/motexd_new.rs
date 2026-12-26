@@ -15,6 +15,7 @@ use std::os::windows::process::CommandExt;
 pub struct NewOptions {
     pub parent_folder: PathBuf,
     pub name: String,
+    pub with_git: bool,
 }
 
 pub fn new(_: &GlobalContext, opts: &NewOptions) -> Result<(), Box<dyn Error>> {
@@ -24,7 +25,9 @@ pub fn new(_: &GlobalContext, opts: &NewOptions) -> Result<(), Box<dyn Error>> {
 
     let project_path = opts.parent_folder.join(&opts.name);
 
-    check_to_init_git(&project_path)?;
+    if opts.with_git {
+        check_to_init_git(&project_path)?;
+    }
 
     let mut toml_file = open_opts().open(project_path.join(Path::new("Motexd.toml")))?;
 

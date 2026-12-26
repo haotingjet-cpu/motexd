@@ -1,4 +1,5 @@
 use std::{error::Error, path::PathBuf};
+use utils::Istr;
 
 #[derive(Debug)]
 pub struct ProjectConfiguration {
@@ -9,7 +10,7 @@ pub struct ProjectConfiguration {
     pub doi: String,
     pub compiler: SupportedCompiler,
     pub shell_escape: bool,
-    pub cache_dir_path: PathBuf,
+    pub temp_dir_path: PathBuf,
     pub entry: PathBuf,
     pub dist: PathBuf,
     pub bib_path: Vec<String>,
@@ -27,7 +28,7 @@ impl ProjectConfiguration {
             doi: "".to_owned(),
             compiler: SupportedCompiler::Lualatex,
             shell_escape: false,
-            cache_dir_path: ".motexd".into(),
+            temp_dir_path: ".motexd".into(),
             entry: "src/main.tex".into(),
             dist: "dist".into(),
             bib_path: vec![],
@@ -53,7 +54,7 @@ impl ProjectConfiguration {
             doi: config.doi().unwrap_or_default(),
             compiler,
             shell_escape: config.shell_escape(),
-            cache_dir_path: config
+            temp_dir_path: config
                 .cache_dir_path()
                 .unwrap_or_else(|| "./motexd".to_owned())
                 .into(),
@@ -93,7 +94,7 @@ impl ProjectConfiguration {
             }
 
             println!("{}", colerize("compiler    ", self.compiler.to_string()));
-            println!("{}", colerize("temp dir    ", &self.cache_dir_path.to_str().unwrap()));
+            println!("{}", colerize("temp dir    ", &self.temp_dir_path.to_str().unwrap()));
             println!("{}", colerize("dist        ", &self.dist.to_str().unwrap()));
             println!("{}", colerize("entry       ", &self.entry.to_str().unwrap()));
             println!("{}", colerize("shell_escape", if self.shell_escape { "true" } else { "false" }));
@@ -114,6 +115,27 @@ pub enum SupportedCompiler {
 }
 
 impl SupportedCompiler {
+    pub fn pdf_mode_num(&self) -> i8 {
+        match self {
+            Self::Lualatex => 4,
+            Self::Xelatex => 5,
+        }
+    }
+
+    pub fn compile_val(&self, args: Vec<&str>) -> Istr {
+        let args_line = args.join(" ");
+
+        let w = match self {
+            Self::Lualatex => {
+                format!("$lualatex = 'lualatex {} %O %S';", args_line)
+            }
+            Self::Xelatex => {
+                format!("$xelatex = 'xelatex {} %O %S';", args_line)
+            }
+        };
+        w.into()
+    }
+
     pub fn from_string(engine: String) -> Result<Self, Box<dyn Error>> {
         match engine.as_str().trim() {
             "lualatex" => Ok(Self::Lualatex),

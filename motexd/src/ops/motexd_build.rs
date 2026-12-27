@@ -3,8 +3,9 @@ use crate::context::project::ProjectConfiguration;
 use std::error::Error;
 use std::fs::{self, File};
 use std::io::Write;
+use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
-use std::process::Command;
+use std::process::{Command, Stdio};
 use utils::Istr;
 
 #[cfg(target_os = "windows")]
@@ -74,7 +75,20 @@ fn build_cmd(temp_dir: PathBuf) -> Result<(), Box<dyn Error>> {
     #[cfg(target_os = "windows")]
     cmd.creation_flags(CREATE_NO_WINDOW);
 
-    cmd.output()?;
+    let mut child = cmd.stdout(Stdio::piped()).spawn()?;
+
+    let stdout = child.stdout.take().expect("無法取得 stdout");
+    let reader = BufReader::new(stdout);
+
+    for line in reader.lines() {
+        match line {
+            Ok(text) => println!("│ {}", text),
+            Err(e) => eprintln!("│ {}", e),
+        }
+    }
+
+    let status = child.wait()?;
+    println!("進程結束，狀態碼: {}", status);
     Ok(())
 }
 

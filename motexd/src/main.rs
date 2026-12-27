@@ -11,10 +11,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     let arg_match = cli::cli().get_matches();
     let mut gctx = GlobalContext::new();
 
-    if let Some((s, a)) = arg_match.subcommand() {
-        let f = commands::builtin_exec(s).unwrap();
-        f(&mut gctx, a)?;
-    }
+    arg_match
+        .subcommand()
+        .map(|(s, a)| commands::builtin_exec(s).unwrap()(&mut gctx, a))
+        .transpose()?;
 
     Ok(())
 }

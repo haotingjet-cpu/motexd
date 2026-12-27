@@ -154,9 +154,14 @@ version = "0.1.0"
 dependencies = [
  "clap",
  "docs",
+ "motexd-util-terminal",
  "owo-colors",
  "utils",
 ]
+
+[[package]]
+name = "motexd-util-terminal"
+version = "0.1.0"
 
 [[package]]
 name = "once_cell_polyfill"

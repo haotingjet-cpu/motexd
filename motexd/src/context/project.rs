@@ -1,6 +1,8 @@
 use std::{error::Error, path::PathBuf};
 use utils::Istr;
 
+use crate::GlobalContext;
+
 #[derive(Debug)]
 pub struct ProjectConfiguration {
     pub path: PathBuf,
@@ -71,7 +73,7 @@ impl ProjectConfiguration {
         Ok(project)
     }
 
-    pub fn display(&self) -> &Self {
+    pub fn display(&self, gctx: &GlobalContext) -> &Self {
         use owo_colors::OwoColorize;
         let colerize = |val_name: &str, val: &str| {
             format!(
@@ -82,27 +84,32 @@ impl ProjectConfiguration {
                 val.yellow()
             )
         };
+
+        let f_print = |w| {
+            gctx.shell.println(w);
+        };
+
         #[rustfmt::skip]
         {
-            println!("{}","╭─ Project Configuration ─────────────────╮".bright_cyan());
-            println!("{}", colerize("project name", &self.name));
-            println!("{}", colerize("version     ", &self.version));
-            println!("{}", colerize("authors     ", &("[".to_owned() + &self.authors.join(", ") + "]")));
+            f_print(format!("{}","╭─ Project Configuration ─────────────────╮".bright_cyan()));
+            f_print(format!("{}", colerize("project name", &self.name)));
+            f_print(format!("{}", colerize("version     ", &self.version)));
+            f_print(format!("{}", colerize("authors     ", &("[".to_owned() + &self.authors.join(", ") + "]"))));
 
             if self.doi.as_str() != "" {
-            println!("{}", colerize("doi         ", &self.doi))
+            f_print(format!("{}", colerize("doi         ", &self.doi)))
             }
 
-            println!("{}", colerize("compiler    ", self.compiler.to_string()));
-            println!("{}", colerize("temp dir    ", &self.temp_dir_path.to_str().unwrap()));
-            println!("{}", colerize("dist        ", &self.dist.to_str().unwrap()));
-            println!("{}", colerize("entry       ", &self.entry.to_str().unwrap()));
-            println!("{}", colerize("shell_escape", if self.shell_escape { "true" } else { "false" }));
+            f_print(format!("{}", colerize("compiler    ", self.compiler.to_string())));
+            f_print(format!("{}", colerize("temp dir    ", &self.temp_dir_path.to_str().unwrap())));
+            f_print(format!("{}", colerize("dist        ", &self.dist.to_str().unwrap())));
+            f_print(format!("{}", colerize("entry       ", &self.entry.to_str().unwrap())));
+            f_print(format!("{}", colerize("shell_escape", if self.shell_escape { "true" } else { "false" })));
         if let Some(backend) = &self.bib_backend {
-            println!("{}", colerize("bib backend ", backend));
-            println!("{}", colerize("bib path    ", &("[".to_owned() + &self.bib_path.join(", ") + "]")));
+            f_print(format!("{}", colerize("bib backend ", backend)));
+            f_print(format!("{}", colerize("bib path    ", &("[".to_owned() + &self.bib_path.join(", ") + "]"))));
         };
-            println!("{}","╰─────────────────────────────────────────╯".bright_cyan());
+            f_print(format!("{}","╰─────────────────────────────────────────╯".bright_cyan()));
         };
         self
     }

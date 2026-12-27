@@ -6,5 +6,7 @@ edition = "2024"
 [dependencies]
 docs = {workspace = true}
 utils = {workspace = true}
-owo-colors = "4.4.2"
 clap = {workspace = true}
+motexd-util-terminal = {workspace = true}
+
+owo-colors = "4.4.2"

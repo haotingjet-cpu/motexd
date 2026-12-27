@@ -26,11 +26,11 @@ pub fn build(gctx: &GlobalContext, _: &BuildOptions) -> Result<(), Box<dyn Error
         .project_config
         .get()
         .expect("專案設定檔無法從 gctx 打開");
-    project_config.display();
+    project_config.display(gctx);
 
     write_latexmkrc_file(project_config, gctx.cmd.join(&project_config.temp_dir_path))?;
 
-    build_cmd(gctx.cmd.join(&project_config.temp_dir_path))?;
+    build_cmd(gctx, gctx.cmd.join(&project_config.temp_dir_path))?;
 
     move_pdf(
         gctx.cmd.join(&project_config.temp_dir_path),
@@ -65,7 +65,7 @@ fn move_pdf(temp_dir: PathBuf, dist_dir: PathBuf) -> Result<(), Box<dyn Error>> 
     Ok(())
 }
 
-fn build_cmd(temp_dir: PathBuf) -> Result<(), Box<dyn Error>> {
+fn build_cmd(gctx: &GlobalContext, temp_dir: PathBuf) -> Result<(), Box<dyn Error>> {
     let path = temp_dir.join(".latexmkrc");
 
     let mut cmd = Command::new("latexmk");
@@ -82,13 +82,13 @@ fn build_cmd(temp_dir: PathBuf) -> Result<(), Box<dyn Error>> {
 
     for line in reader.lines() {
         match line {
-            Ok(text) => println!("│ {}", text),
-            Err(e) => eprintln!("│ {}", e),
+            Ok(text) => gctx.shell.println(format!("│ {}", text)),
+            Err(e) => gctx.shell.eprintln(format!("│ {}", e)),
         }
     }
 
     let status = child.wait()?;
-    println!("進程結束，狀態碼: {}", status);
+    gctx.shell.println(format!["進程結束，狀態碼: {}", status]);
     Ok(())
 }
 

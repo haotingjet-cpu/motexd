@@ -8,6 +8,13 @@ pub fn cli() -> Command {
         .arg_required_else_help(true)
         .styles(get_styles())
         .subcommands(commands::builtin())
+        .arg(
+            Arg::new("quiet")
+                .short('q')
+                .long("quite")
+                .global(true)
+                .action(ArgAction::SetTrue),
+        )
 }
 
 fn get_styles() -> Styles {

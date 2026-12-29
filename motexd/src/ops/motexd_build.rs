@@ -31,10 +31,7 @@ pub fn build(gctx: &GlobalContext, _: &BuildOptions) -> Result<(), Box<dyn Error
         .expect("專案設定檔無法從 gctx 打開");
     project_config.display(gctx);
 
-    project_config
-        .dependences
-        .iter()
-        .for_each(|a| gctx.shell.println(a.to_word()));
+    self::pre_build::pre_build(gctx)?;
 
     write_latexmkrc_file(project_config, gctx.cmd.join(&project_config.temp_dir_path))?;
 

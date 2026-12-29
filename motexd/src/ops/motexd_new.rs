@@ -60,7 +60,11 @@ fn create_files(opts: &NewOptions) -> Result<(), Box<dyn Error>> {
 
     construct(
         &project_path,
-        vec![Path::new("dist"), Path::new("motexd"), Path::new("src")],
+        vec![
+            &PathBuf::from("dist"),
+            &PathBuf::from("motexd"),
+            &PathBuf::from("src"),
+        ],
         vec![],
     )?;
     Ok(())

@@ -1,8 +1,12 @@
 use std::error::Error;
 use std::fs::{self, File};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-pub fn construct(parent: &Path, dirs: Vec<&Path>, files: Vec<&Path>) -> Result<(), Box<dyn Error>> {
+pub fn construct(
+    parent: &PathBuf,
+    dirs: Vec<&PathBuf>,
+    files: Vec<&PathBuf>,
+) -> Result<(), Box<dyn Error>> {
     fs::create_dir_all(parent)?;
 
     for dir in dirs {

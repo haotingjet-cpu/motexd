@@ -11,7 +11,7 @@ pub fn cli() -> Command {
         .arg(
             Arg::new("quiet")
                 .short('q')
-                .long("quite")
+                .long("quiet")
                 .global(true)
                 .action(ArgAction::SetTrue),
         )

@@ -2,13 +2,14 @@ pub use crate::GlobalContext;
 pub use crate::context::project::ProjectConfiguration;
 
 use std::error::Error;
-use std::fs::{self, File};
-use std::io::Write;
+use std::fs;
 use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
-use utils::Istr;
 
+use std::fs::File;
+use std::io::Write;
+use utils::Istr;
 pub mod pre_build;
 
 #[cfg(target_os = "windows")]
@@ -16,9 +17,12 @@ const CREATE_NO_WINDOW: u32 = 0x08000000;
 #[cfg(target_os = "windows")]
 use std::os::windows::process::CommandExt;
 
-pub struct BuildOptions {}
+pub struct BuildOptions {
+    pub watch: bool,
+    pub view: bool,
+}
 
-pub fn build(gctx: &GlobalContext, _: &BuildOptions) -> Result<(), Box<dyn Error>> {
+pub fn build(gctx: &GlobalContext, opts: &BuildOptions) -> Result<(), Box<dyn Error>> {
     let project_config = ProjectConfiguration::init_from_path(gctx.cmd.join("Motexd.toml"))?;
 
     gctx.project_config
@@ -33,9 +37,17 @@ pub fn build(gctx: &GlobalContext, _: &BuildOptions) -> Result<(), Box<dyn Error
 
     self::pre_build::pre_build(gctx)?;
 
-    write_latexmkrc_file(project_config, gctx.cmd.join(&project_config.temp_dir_path))?;
+    write_latexmkrc_file(
+        project_config,
+        gctx.cmd.join(&project_config.temp_dir_path),
+        opts.view,
+    )?;
 
-    build_cmd(gctx, gctx.cmd.join(&project_config.temp_dir_path))?;
+    build_cmd(
+        gctx,
+        gctx.cmd.join(&project_config.temp_dir_path),
+        opts.watch,
+    )?;
 
     move_pdf(
         gctx.cmd.join(&project_config.temp_dir_path),
@@ -70,10 +82,14 @@ fn move_pdf(temp_dir: PathBuf, dist_dir: PathBuf) -> Result<(), Box<dyn Error>> 
     Ok(())
 }
 
-fn build_cmd(gctx: &GlobalContext, temp_dir: PathBuf) -> Result<(), Box<dyn Error>> {
+fn build_cmd(gctx: &GlobalContext, temp_dir: PathBuf, watch: bool) -> Result<(), Box<dyn Error>> {
     let path = temp_dir.join(".latexmkrc");
 
     let mut cmd = Command::new("latexmk");
+
+    if watch {
+        cmd.arg("-pvc");
+    }
 
     cmd.arg("-r").arg(path);
 
@@ -100,6 +116,7 @@ fn build_cmd(gctx: &GlobalContext, temp_dir: PathBuf) -> Result<(), Box<dyn Erro
 fn write_latexmkrc_file(
     p: &ProjectConfiguration,
     temp_dir_path: PathBuf,
+    view: bool,
 ) -> Result<(), Box<dyn Error>> {
     let mut f = File::create(temp_dir_path.join(".latexmkrc"))?;
 
@@ -116,9 +133,19 @@ fn write_latexmkrc_file(
             p.temp_dir_path.to_str().unwrap()
         ));
 
+        let view = if view {
+            Istr::i()
+        } else {
+            Istr::from("$view = 'none';")
+        };
+
         let ensure_path = Istr::from(format!(
             "ensure_path('TEXINPUTS', {});",
-            vec![p.temp_dir_path.to_str().unwrap(), "src"].join(", ")
+            vec![p.temp_dir_path.to_str().unwrap(), "src"]
+                .iter()
+                .map(|s| format!("\"{}\"", s))
+                .collect::<Vec<String>>()
+                .join(", ")
         ));
 
         let defalt_file = Istr::from(format!(
@@ -130,6 +157,7 @@ fn write_latexmkrc_file(
         pdf_mode
             + Istr::i()
             + out_dir
+            + view
             + Istr::i()
             + compile_val
             + Istr::i()

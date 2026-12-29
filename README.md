@@ -7,10 +7,12 @@
 
 ## 已實現功能
 1. `Motexd.toml` 對專案進行設定
+2. `motexd new project_name` 建立專案
+3. `motexd build` 編譯 latex
 
 ## 預計實現功能
-1. `motexd new project_name`, `motexd init` 建立專案
-2. `motexd build`, `motexd build --watch` 編譯 latex
+1. `motexd init` 建立專案
+2. `motexd build --watch` 編譯 latex
 3. `motexd display` 轉換成標準 `.latexmkrc`
 4. `Motexd.lock` 鎖定版本
 6. `motexd add PACKAGE @VERSION` 添加依賴

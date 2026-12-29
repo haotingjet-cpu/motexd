@@ -2,11 +2,28 @@ use super::command_prelude::*;
 use crate::ops;
 
 pub fn cli() -> Command {
-    Command::new("build").about("編譯此 latex 專案")
+    Command::new("build")
+        .arg(
+            Arg::new("watch")
+                .long("watch")
+                .action(ArgAction::SetTrue)
+                .visible_alias("pvc")
+                .help("是否持續監測"),
+        )
+        .arg(
+            Arg::new("view")
+                .long("view")
+                .short('v')
+                .action(ArgAction::SetTrue)
+                .help("是否編譯完自動開啟預設 pdf 瀏覽器"),
+        )
+        .about("編譯此 latex 專案")
 }
 
-pub fn exec(gcts: &GlobalContext, _: &ArgMatches) -> Result<(), Box<dyn Error>> {
-    let build_opts = ops::BuildOptions {};
+pub fn exec(gcts: &GlobalContext, arg_matches: &ArgMatches) -> Result<(), Box<dyn Error>> {
+    let watch = arg_matches.get_one::<bool>("watch").unwrap().to_owned();
+    let view = arg_matches.get_one::<bool>("view").unwrap().to_owned();
+    let build_opts = ops::BuildOptions { watch, view };
     ops::build(gcts, &build_opts)?;
     Ok(())
 }

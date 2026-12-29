@@ -8,5 +8,6 @@ docs = {workspace = true}
 utils = {workspace = true}
 clap = {workspace = true}
 motexd-util-terminal = {workspace = true}
+motexd-util-depency = {workspace = true}
 
 owo-colors = "4.4.2"

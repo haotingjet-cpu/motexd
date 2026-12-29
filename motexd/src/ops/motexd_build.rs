@@ -1,5 +1,6 @@
-use crate::GlobalContext;
-use crate::context::project::ProjectConfiguration;
+pub use crate::GlobalContext;
+pub use crate::context::project::ProjectConfiguration;
+
 use std::error::Error;
 use std::fs::{self, File};
 use std::io::Write;
@@ -7,6 +8,8 @@ use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use utils::Istr;
+
+pub mod pre_build;
 
 #[cfg(target_os = "windows")]
 const CREATE_NO_WINDOW: u32 = 0x08000000;
@@ -27,6 +30,11 @@ pub fn build(gctx: &GlobalContext, _: &BuildOptions) -> Result<(), Box<dyn Error
         .get()
         .expect("專案設定檔無法從 gctx 打開");
     project_config.display(gctx);
+
+    project_config
+        .dependences
+        .iter()
+        .for_each(|a| gctx.shell.println(a.to_word()));
 
     write_latexmkrc_file(project_config, gctx.cmd.join(&project_config.temp_dir_path))?;
 

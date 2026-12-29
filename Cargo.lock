@@ -102,6 +102,7 @@ checksum = "8f7f11958434c85b6efac08f8299dc08bd263184ce080232e2168940cda4368e"
 name = "docs"
 version = "0.1.0"
 dependencies = [
+ "motexd-util-depency",
  "serde",
  "toml",
  "toml_edit",
@@ -154,8 +155,16 @@ version = "0.1.0"
 dependencies = [
  "clap",
  "docs",
+ "motexd-util-depency",
  "motexd-util-terminal",
  "owo-colors",
+ "utils",
+]
+
+[[package]]
+name = "motexd-util-depency"
+version = "0.1.0"
+dependencies = [
  "utils",
 ]
 

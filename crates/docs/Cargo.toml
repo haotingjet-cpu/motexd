@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 utils = {workspace = true}
+motexd-util-depency = {workspace = true}
 
 serde = { version = "1.0.230", features = ["derive"] }
 toml = "1.2.3"

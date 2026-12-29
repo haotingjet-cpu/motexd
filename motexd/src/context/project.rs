@@ -1,3 +1,4 @@
+use motexd_util_depency::DependentPackage;
 use std::{error::Error, path::PathBuf};
 use utils::Istr;
 
@@ -17,7 +18,7 @@ pub struct ProjectConfiguration {
     pub dist: PathBuf,
     pub bib_path: Vec<String>,
     pub bib_backend: Option<String>,
-    pub dependences: Vec<utils::DependencesVec>,
+    pub dependences: Vec<DependentPackage>,
 }
 
 impl ProjectConfiguration {

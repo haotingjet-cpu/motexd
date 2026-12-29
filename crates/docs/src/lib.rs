@@ -1,5 +1,6 @@
 pub use crate::defalt_template::create_defalt_template;
 
+use motexd_util_depency::{DepOption, DependentPackage};
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::{error::Error, fs, path::Path};
@@ -86,16 +87,16 @@ impl ProjectConfig {
         self.build.shell_escape()
     }
 
-    pub fn get_dependences(&self) -> Vec<utils::DependencesVec> {
+    pub fn get_dependences(&self) -> Vec<DependentPackage> {
         let dep_vec = self.dependencies.iter().map(|(dep_name, info)| {
             let (version, opt) = match info {
                 toml_define::Dependences::Simple(v) => (v, vec![]),
                 toml_define::Dependences::Detail { version, options } => {
                     let opts = options.iter().map(|(set_name, status)| match status {
                         toml_define::DependencesOptions::Simple => {
-                            utils::DepOption::Simple(set_name.to_owned())
+                            DepOption::Simple(set_name.to_owned())
                         }
-                        toml_define::DependencesOptions::Detail(s) => utils::DepOption::Detail {
+                        toml_define::DependencesOptions::Detail(s) => DepOption::Detail {
                             name: set_name.to_owned(),
                             info: s.to_owned(),
                         },
@@ -103,7 +104,7 @@ impl ProjectConfig {
                     (version, opts.collect())
                 }
             };
-            utils::DependencesVec {
+            DependentPackage {
                 name: dep_name.to_owned(),
                 version: version.to_owned(),
                 options: opt,

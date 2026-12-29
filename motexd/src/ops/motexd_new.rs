@@ -7,11 +7,6 @@ use std::process::Command;
 use std::{error::Error, path::PathBuf};
 use utils::construct::construct;
 
-#[cfg(target_os = "windows")]
-const CREATE_NO_WINDOW: u32 = 0x08000000;
-#[cfg(target_os = "windows")]
-use std::os::windows::process::CommandExt;
-
 pub struct NewOptions {
     pub parent_folder: PathBuf,
     pub name: String,
@@ -82,9 +77,6 @@ fn check_to_init_git(project_path: &PathBuf) -> Result<(), Box<dyn Error>> {
         let mut cmd = Command::new("git");
         cmd.arg("--version");
 
-        #[cfg(target_os = "windows")]
-        cmd.creation_flags(CREATE_NO_WINDOW);
-
         match cmd.output() {
             Ok(output) => output.status.success(),
             Err(_) => false,
@@ -94,9 +86,6 @@ fn check_to_init_git(project_path: &PathBuf) -> Result<(), Box<dyn Error>> {
     if has_git {
         let mut cmd = Command::new("git");
         cmd.arg("init").arg(project_path);
-
-        #[cfg(target_os = "windows")]
-        cmd.creation_flags(CREATE_NO_WINDOW);
 
         cmd.output()?;
 

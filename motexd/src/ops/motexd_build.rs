@@ -12,22 +12,13 @@ use std::io::Write;
 use utils::Istr;
 pub mod pre_build;
 
-#[cfg(target_os = "windows")]
-const CREATE_NO_WINDOW: u32 = 0x08000000;
-#[cfg(target_os = "windows")]
-use std::os::windows::process::CommandExt;
-
 pub struct BuildOptions {
     pub watch: bool,
     pub view: bool,
 }
 
 pub fn build(gctx: &GlobalContext, opts: &BuildOptions) -> Result<(), Box<dyn Error>> {
-    let project_config = ProjectConfiguration::init_from_path(gctx.cmd.join("Motexd.toml"))?;
-
-    gctx.project_config
-        .set(project_config)
-        .expect("專案設定檔無法寫回 gctx");
+    gctx.init_project()?;
 
     let project_config = gctx
         .project_config
@@ -92,9 +83,6 @@ fn build_cmd(gctx: &GlobalContext, temp_dir: PathBuf, watch: bool) -> Result<(),
     }
 
     cmd.arg("-r").arg(path);
-
-    #[cfg(target_os = "windows")]
-    cmd.creation_flags(CREATE_NO_WINDOW);
 
     let mut child = cmd.stdout(Stdio::piped()).spawn()?;
 

@@ -8,7 +8,7 @@ pub mod project;
 
 pub struct GlobalContext {
     pub project_config: OnceLock<ProjectConfiguration>,
-    pub cmd: PathBuf,
+    pub cwd: PathBuf,
     pub shell: Shell,
 }
 
@@ -16,7 +16,7 @@ impl GlobalContext {
     pub fn new() -> Self {
         GlobalContext {
             project_config: OnceLock::new(),
-            cmd: std::env::current_dir().unwrap(),
+            cwd: std::env::current_dir().unwrap(),
             shell: Shell::init(),
         }
     }
@@ -27,7 +27,7 @@ impl GlobalContext {
     }
 
     pub fn init_project(&self) -> Result<&Self, Box<dyn Error>> {
-        let project_config = ProjectConfiguration::init_from_path(self.cmd.join("Motexd.toml"))?;
+        let project_config = ProjectConfiguration::init_from_path(self.cwd.join("Motexd.toml"))?;
 
         self.project_config
             .set(project_config)

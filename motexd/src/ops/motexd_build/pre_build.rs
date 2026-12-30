@@ -11,14 +11,14 @@ pub fn pre_build(gctx: &GlobalContext) -> Result<(), Box<dyn Error>> {
 
 pub fn create_all_dir(gctx: &GlobalContext) -> Result<(), Box<dyn Error>> {
     if let Some(p) = gctx.project_config.get() {
-        construct(&gctx.cmd, vec![&p.temp_dir_path, &p.dist], vec![])?;
+        construct(&gctx.cwd, vec![&p.temp_dir_path, &p.dist], vec![])?;
     }
     Ok(())
 }
 
 pub fn create_use_package_from_depency(gctx: &GlobalContext) -> Result<(), Box<dyn Error>> {
     if let Some(p) = gctx.project_config.get() {
-        let temp_dir = gctx.cmd.join(&p.temp_dir_path);
+        let temp_dir = gctx.cwd.join(&p.temp_dir_path);
 
         let use_package_file_path = temp_dir.join("use_package.tex");
 

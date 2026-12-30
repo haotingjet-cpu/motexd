@@ -19,11 +19,11 @@ pub fn cli() -> Command {
 
 fn get_styles() -> Styles {
     Styles::styled()
-        .header(AnsiColor::Green.on_default() | Effects::BOLD) // 區塊標題 (如 Options:, Usage:)
-        .usage(AnsiColor::Green.on_default() | Effects::BOLD) // Usage 行
-        .literal(AnsiColor::Cyan.on_default() | Effects::BOLD) // 參數與子命令名稱 (如 -c, --config)
-        .placeholder(AnsiColor::Cyan.on_default()) // 佔位符 (如 <FILE>)
-        .error(AnsiColor::Red.on_default() | Effects::BOLD) // 錯誤訊息
-        .valid(AnsiColor::Green.on_default() | Effects::BOLD) // 合法值提示
-        .invalid(AnsiColor::Yellow.on_default() | Effects::BOLD) // 非法值警告
+        .header(AnsiColor::Green.on_default() | Effects::BOLD)
+        .usage(AnsiColor::Green.on_default() | Effects::BOLD)
+        .literal(AnsiColor::Cyan.on_default() | Effects::BOLD)
+        .placeholder(AnsiColor::Cyan.on_default())
+        .error(AnsiColor::Red.on_default() | Effects::BOLD)
+        .valid(AnsiColor::Green.on_default() | Effects::BOLD)
+        .invalid(AnsiColor::Yellow.on_default() | Effects::BOLD)
 }

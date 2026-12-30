@@ -30,19 +30,19 @@ pub fn build(gctx: &GlobalContext, opts: &BuildOptions) -> Result<(), Box<dyn Er
 
     write_latexmkrc_file(
         project_config,
-        gctx.cmd.join(&project_config.temp_dir_path),
+        gctx.cwd.join(&project_config.temp_dir_path),
         opts.view,
     )?;
 
     build_cmd(
         gctx,
-        gctx.cmd.join(&project_config.temp_dir_path),
+        gctx.cwd.join(&project_config.temp_dir_path),
         opts.watch,
     )?;
 
     move_pdf(
-        gctx.cmd.join(&project_config.temp_dir_path),
-        gctx.cmd.join(&project_config.dist),
+        gctx.cwd.join(&project_config.temp_dir_path),
+        gctx.cwd.join(&project_config.dist),
     )?;
 
     Ok(())

@@ -9,7 +9,7 @@ pub fn clean(gctx: &GlobalContext, _: CleanOptions) -> Result<(), Box<dyn Error>
 
     let project = gctx.project_config.get().expect("無法開啟專案設定資料夾");
 
-    let temp_dir = gctx.cmd.join(&project.temp_dir_path);
+    let temp_dir = gctx.cwd.join(&project.temp_dir_path);
 
     delete_files_only_in_folder(temp_dir)?;
 

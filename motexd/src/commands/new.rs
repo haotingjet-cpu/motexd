@@ -30,7 +30,7 @@ pub fn exec(gctx: &GlobalContext, arg_matches: &ArgMatches) -> Result<(), Box<dy
         let parent = if path.is_absolute() {
             path.parent().unwrap().to_owned()
         } else {
-            gctx.cmd.join(&path).parent().unwrap().to_owned()
+            gctx.cwd.join(&path).parent().unwrap().to_owned()
         };
         let name = path
             .file_name()

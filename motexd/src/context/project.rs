@@ -93,22 +93,22 @@ impl ProjectConfiguration {
         #[rustfmt::skip]
         {
             f_print(format!("{}","╭─ Project Configuration ─────────────────╮".bright_cyan()));
-            f_print(format!("{}", colerize("project name", &self.name)));
-            f_print(format!("{}", colerize("version     ", &self.version)));
-            f_print(format!("{}", colerize("authors     ", &("[".to_owned() + &self.authors.join(", ") + "]"))));
+            f_print(colerize("project name", &self.name).to_string());
+            f_print(colerize("version     ", &self.version).to_string());
+            f_print(colerize("authors     ", &("[".to_owned() + &self.authors.join(", ") + "]")).to_string());
 
             if self.doi.as_str() != "" {
-            f_print(format!("{}", colerize("doi         ", &self.doi)))
+            f_print(colerize("doi         ", &self.doi).to_string())
             }
 
-            f_print(format!("{}", colerize("compiler    ", self.compiler.to_string())));
-            f_print(format!("{}", colerize("temp dir    ", &self.temp_dir_path.to_str().unwrap())));
-            f_print(format!("{}", colerize("dist        ", &self.dist.to_str().unwrap())));
-            f_print(format!("{}", colerize("entry       ", &self.entry.to_str().unwrap())));
-            f_print(format!("{}", colerize("shell_escape", if self.shell_escape { "true" } else { "false" })));
+            f_print(colerize("compiler    ", self.compiler.to_string()).to_string());
+            f_print(colerize("temp dir    ", self.temp_dir_path.to_str().unwrap()).to_string());
+            f_print(colerize("dist        ", self.dist.to_str().unwrap()).to_string());
+            f_print(colerize("entry       ", self.entry.to_str().unwrap()).to_string());
+            f_print(colerize("shell_escape", if self.shell_escape { "true" } else { "false" }).to_string());
         if let Some(backend) = &self.bib_backend {
-            f_print(format!("{}", colerize("bib backend ", backend)));
-            f_print(format!("{}", colerize("bib path    ", &("[".to_owned() + &self.bib_path.join(", ") + "]"))));
+            f_print(colerize("bib backend ", backend).to_string());
+            f_print(colerize("bib path    ", &("[".to_owned() + &self.bib_path.join(", ") + "]")).to_string());
         };
             f_print(format!("{}","╰─────────────────────────────────────────╯".bright_cyan()));
         };

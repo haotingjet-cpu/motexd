@@ -14,7 +14,6 @@ impl Shell {
         self
     }
 
-    // 對外保留泛型 <T: Display>，讓呼叫端不用手動加 `&`
     pub fn println<T: Display>(&self, message: T) {
         self.print_inner(&message, true, false);
     }
@@ -27,7 +26,6 @@ impl Shell {
         self.print_inner(&message, true, true);
     }
 
-    // 模仿 Cargo 的內部核心方法：統一轉成 `&dyn Display` 處理
     fn print_inner(&self, message: &dyn Display, newline: bool, is_err: bool) {
         if self.quiet {
             return;

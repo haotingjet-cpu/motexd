@@ -12,6 +12,12 @@ pub struct GlobalContext {
     pub shell: Shell,
 }
 
+impl Default for GlobalContext {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl GlobalContext {
     pub fn new() -> Self {
         GlobalContext {

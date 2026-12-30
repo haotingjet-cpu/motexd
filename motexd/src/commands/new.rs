@@ -1,8 +1,8 @@
 use std::path::PathBuf;
 
 use super::command_prelude::*;
-
 use crate::ops;
+use std::borrow::Cow;
 
 pub fn cli() -> Command {
     Command::new("new")
@@ -22,16 +22,26 @@ pub fn cli() -> Command {
 }
 
 pub fn exec(gctx: &GlobalContext, arg_matches: &ArgMatches) -> Result<(), Box<dyn Error>> {
-    let path = arg_matches.get_one::<PathBuf>("path").unwrap().to_owned();
+    let path = arg_matches
+        .get_one::<PathBuf>("path")
+        .ok_or("須包含路徑資訊")?
+        .to_owned();
 
-    let with_git = !(arg_matches.get_one::<bool>("no_git").unwrap().to_owned());
+    let with_git = !(arg_matches
+        .get_one::<bool>("no_git")
+        .ok_or("no_git 參數取得失敗")?
+        .to_owned());
 
     let new_options = {
-        let parent = if path.is_absolute() {
-            path.parent().unwrap().to_owned()
+        let parent = (if path.is_absolute() {
+            Cow::Borrowed(path.as_path())
         } else {
-            gctx.cwd.join(&path).parent().unwrap().to_owned()
-        };
+            Cow::Owned(gctx.cwd.join(&path))
+        })
+        .parent()
+        .ok_or("無法取得檔案路徑的母資料夾路徑")?
+        .to_owned();
+
         let name = path
             .file_name()
             .and_then(|n| n.to_str())

@@ -55,18 +55,16 @@ fn move_pdf(temp_dir: PathBuf, dist_dir: PathBuf) -> Result<(), Box<dyn Error>> 
         let entry = entry?;
         let path = entry.path();
 
-        if path.is_file() {
-            if let Some(ext) = path.extension() {
-                if ext.eq_ignore_ascii_case("pdf") {
-                    if let Some(file_name) = path.file_name() {
-                        let dest_path = dist_dir.join(file_name);
+        if path.is_file()
+            && let Some(ext) = path.extension()
+            && ext.eq_ignore_ascii_case("pdf")
+            && let Some(file_name) = path.file_name()
+        {
+            let dest_path = dist_dir.join(file_name);
 
-                        if fs::rename(&path, &dest_path).is_err() {
-                            fs::copy(&path, &dest_path)?;
-                            fs::remove_file(&path)?;
-                        }
-                    }
-                }
+            if fs::rename(&path, &dest_path).is_err() {
+                fs::copy(&path, &dest_path)?;
+                fs::remove_file(&path)?;
             }
         }
     }
@@ -97,7 +95,7 @@ fn build_cmd(gctx: &GlobalContext, temp_dir: PathBuf, watch: bool) -> Result<(),
     }
 
     let status = child.wait()?;
-    gctx.shell.println(format!["進程結束，狀態碼: {}", status]);
+    gctx.shell.println(format!("進程結束，狀態碼: {}", status));
     Ok(())
 }
 
@@ -129,7 +127,7 @@ fn write_latexmkrc_file(
 
         let ensure_path = Istr::from(format!(
             "ensure_path('TEXINPUTS', {});",
-            vec![p.temp_dir_path.to_str().unwrap(), "src"]
+            [p.temp_dir_path.to_str().unwrap(), "src"]
                 .iter()
                 .map(|s| format!("\"{}\"", s))
                 .collect::<Vec<String>>()

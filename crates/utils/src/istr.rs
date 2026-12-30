@@ -1,6 +1,7 @@
 use std::fmt;
 use std::ops::Add;
 
+#[derive(Debug, Default)]
 pub struct Istr {
     word: Option<String>,
 }
@@ -34,13 +35,7 @@ impl Istr {
 
 impl<'a> Istr {
     pub fn as_str(&'a self) -> &'a str {
-        self.word.as_ref().map(|a| a.as_str()).unwrap_or_default()
-    }
-}
-
-impl Default for Istr {
-    fn default() -> Self {
-        Self { word: None }
+        self.word.as_deref().unwrap_or_default()
     }
 }
 

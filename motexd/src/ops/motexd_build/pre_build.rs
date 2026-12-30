@@ -25,6 +25,7 @@ pub fn create_use_package_from_depency(gctx: &GlobalContext) -> Result<(), Box<d
         let mut file = OpenOptions::new()
             .create(true)
             .write(true)
+            .truncate(true)
             .open(use_package_file_path)?;
 
         for d in &p.dependences {

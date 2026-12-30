@@ -4,7 +4,6 @@ use motexd_util_depency::{DepOption, DependentPackage};
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::{error::Error, fs, path::Path};
-use toml;
 
 pub mod defalt_template;
 pub mod toml_define;
@@ -76,11 +75,7 @@ impl ProjectConfig {
     }
 
     pub fn bib_baackend(&self) -> Option<String> {
-        if let Some(b) = &self.bib {
-            Some(b.backend())
-        } else {
-            None
-        }
+        self.bib.as_ref().map(|b| b.backend())
     }
 
     pub fn shell_escape(&self) -> bool {

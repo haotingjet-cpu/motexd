@@ -45,7 +45,7 @@ pub fn exec(gctx: &GlobalContext, arg_matches: &ArgMatches) -> Result<(), Box<dy
         let name = path
             .file_name()
             .and_then(|n| n.to_str())
-            .unwrap()
+            .ok_or("無法取得檔案名稱")?
             .to_owned();
         ops::NewOptions {
             parent_folder: parent,

@@ -1,3 +1,5 @@
+use std::error::Error;
+
 use toml_edit::{DocumentMut, value};
 
 pub const TOML_TEMPLATE: &str = r#"[project]
@@ -17,12 +19,12 @@ shell_escape = false
 [dependencies]
 "#;
 
-pub fn create_defalt_template(name: &str) -> String {
-    let mut document = TOML_TEMPLATE.parse::<DocumentMut>().unwrap();
+pub fn create_defalt_template(name: &str) -> Result<String, Box<dyn Error>> {
+    let mut document = TOML_TEMPLATE.parse::<DocumentMut>()?;
 
     document["project"]["name"] = value(name);
 
-    document.to_string()
+    Ok(document.to_string())
 }
 
 pub const GITIGNORE_TEMPLATE: &str = r#"motexd/*

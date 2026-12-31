@@ -11,3 +11,6 @@ motexd-util-terminal = {workspace = true}
 motexd-util-depency = {workspace = true}
 
 owo-colors = "4.4.2"
+
+[lints]
+workspace = true

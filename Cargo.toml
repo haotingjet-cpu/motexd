@@ -16,3 +16,7 @@ motexd-util-depency = {path = "crates/motexd-util-depency"}
 
 # thiserror = "2.0.21"
 clap = { version = "4.6.10", features = ["derive"] }
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"

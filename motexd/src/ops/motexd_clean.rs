@@ -7,7 +7,7 @@ pub struct CleanOptions {}
 pub fn clean(gctx: &GlobalContext, _: CleanOptions) -> Result<(), Box<dyn Error>> {
     gctx.init_project()?;
 
-    let project = gctx.project_config.get().expect("無法開啟專案設定資料夾");
+    let project = gctx.project_config.get().ok_or("無法開啟專案設定資料夾")?;
 
     let temp_dir = gctx.cwd.join(&project.temp_dir_path);
 

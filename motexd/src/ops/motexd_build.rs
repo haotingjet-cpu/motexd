@@ -23,7 +23,7 @@ pub fn build(gctx: &GlobalContext, opts: &BuildOptions) -> Result<(), Box<dyn Er
     let project_config = gctx
         .project_config
         .get()
-        .expect("專案設定檔無法從 gctx 打開");
+        .ok_or("專案設定檔無法從 gctx 打開")?;
     project_config.display(gctx);
 
     self::pre_build::pre_build(gctx)?;
@@ -84,7 +84,7 @@ fn build_cmd(gctx: &GlobalContext, temp_dir: PathBuf, watch: bool) -> Result<(),
 
     let mut child = cmd.stdout(Stdio::piped()).spawn()?;
 
-    let stdout = child.stdout.take().expect("無法取得 stdout");
+    let stdout = child.stdout.take().ok_or("無法取得 stdout")?;
     let reader = BufReader::new(stdout);
 
     for line in reader.lines() {
@@ -116,7 +116,7 @@ fn write_latexmkrc_file(
 
         let out_dir = Istr::from(format!(
             "$out_dir = '{}';",
-            p.temp_dir_path.to_str().unwrap()
+            p.temp_dir_path.to_str().ok_or("out_dir 無法取得")?
         ));
 
         let view = if view {
@@ -127,16 +127,19 @@ fn write_latexmkrc_file(
 
         let ensure_path = Istr::from(format!(
             "ensure_path('TEXINPUTS', {});",
-            [p.temp_dir_path.to_str().unwrap(), "src"]
-                .iter()
-                .map(|s| format!("\"{}\"", s))
-                .collect::<Vec<String>>()
-                .join(", ")
+            [
+                p.temp_dir_path.to_str().ok_or("temp_dir_path 無法取得")?,
+                "src"
+            ]
+            .iter()
+            .map(|s| format!("\"{}\"", s))
+            .collect::<Vec<String>>()
+            .join(", ")
         ));
 
         let defalt_file = Istr::from(format!(
             "@default_files = ('{}');",
-            p.entry.to_str().unwrap()
+            p.entry.to_str().ok_or("default_files")?
         ));
 
         let compile_val = p.compiler.compile_val(compile_arg);

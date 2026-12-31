@@ -45,7 +45,7 @@ impl ProjectConfiguration {
     #[allow(dead_code)]
     pub fn init_from_path(path: PathBuf) -> Result<Self, Box<dyn Error>> {
         use docs::read_toml;
-        let config = read_toml(&path).unwrap();
+        let config = read_toml(&path)?;
 
         let compiler = SupportedCompiler::from_string(config.compiler())?;
 
@@ -102,9 +102,9 @@ impl ProjectConfiguration {
             }
 
             f_print(colerize("compiler    ", self.compiler.to_string()).to_string());
-            f_print(colerize("temp dir    ", self.temp_dir_path.to_str().unwrap()).to_string());
-            f_print(colerize("dist        ", self.dist.to_str().unwrap()).to_string());
-            f_print(colerize("entry       ", self.entry.to_str().unwrap()).to_string());
+            f_print(colerize("temp dir    ", self.temp_dir_path.to_str().unwrap_or("un_set")).to_string());
+            f_print(colerize("dist        ", self.dist.to_str().unwrap_or("un_set")).to_string());
+            f_print(colerize("entry       ", self.entry.to_str().unwrap_or("un_set")).to_string());
             f_print(colerize("shell_escape", if self.shell_escape { "true" } else { "false" }).to_string());
         if let Some(backend) = &self.bib_backend {
             f_print(colerize("bib backend ", backend).to_string());

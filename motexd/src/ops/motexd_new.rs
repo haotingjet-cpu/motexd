@@ -26,11 +26,11 @@ pub fn new(_: &GlobalContext, opts: &NewOptions) -> Result<(), Box<dyn Error>> {
 
     let mut toml_file = open_opts().open(project_path.join(Path::new("Motexd.toml")))?;
 
-    construct_toml_file(&mut toml_file, &project.name);
+    construct_toml_file(&mut toml_file, &project.name)?;
 
     let mut main_tex_file = open_opts().open(project_path.join(Path::new("src/main.tex")))?;
 
-    construct_main_tex(&mut main_tex_file);
+    create_main_tex(&mut main_tex_file)?;
 
     Ok(())
 }
@@ -65,11 +65,12 @@ fn create_files(opts: &NewOptions) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-pub fn construct_toml_file(toml_file: &mut File, name: &str) {
+pub fn construct_toml_file(toml_file: &mut File, name: &str) -> Result<(), Box<dyn Error>> {
     use docs::create_defalt_template;
     let defalt_toml = create_defalt_template(name);
 
-    toml_file.write_all(defalt_toml.as_bytes()).unwrap();
+    toml_file.write_all(defalt_toml?.as_bytes())?;
+    Ok(())
 }
 
 fn check_to_init_git(project_path: &PathBuf) -> Result<(), Box<dyn Error>> {
@@ -91,21 +92,21 @@ fn check_to_init_git(project_path: &PathBuf) -> Result<(), Box<dyn Error>> {
 
         let mut gitignore_file = open_opts().open(project_path.join(Path::new(".gitignore")))?;
 
-        construct_gitignore(&mut gitignore_file);
+        construct_gitignore(&mut gitignore_file)?;
     }
 
     Ok(())
 }
 
-pub fn construct_gitignore(gitignore_file: &mut File) {
+pub fn construct_gitignore(gitignore_file: &mut File) -> Result<(), Box<dyn Error>> {
     use docs::defalt_template::GITIGNORE_TEMPLATE;
 
-    gitignore_file
-        .write_all(GITIGNORE_TEMPLATE.as_bytes())
-        .unwrap();
+    gitignore_file.write_all(GITIGNORE_TEMPLATE.as_bytes())?;
+    Ok(())
 }
 
-pub fn construct_main_tex(tex_file: &mut File) {
+pub fn create_main_tex(tex_file: &mut File) -> Result<(), Box<dyn Error>> {
     use docs::defalt_template::MAIN_TEX_TEMPLATE;
-    tex_file.write_all(MAIN_TEX_TEMPLATE.as_bytes()).unwrap()
+    tex_file.write_all(MAIN_TEX_TEMPLATE.as_bytes())?;
+    Ok(())
 }

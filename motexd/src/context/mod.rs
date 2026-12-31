@@ -22,14 +22,19 @@ impl GlobalContext {
     pub fn new() -> Self {
         GlobalContext {
             project_config: OnceLock::new(),
+            #[allow(clippy::unwrap_used, reason = "無法取得工作目錄則必須 panic")]
             cwd: std::env::current_dir().unwrap(),
             shell: Shell::init(),
         }
     }
 
-    pub fn global_vars_set(&mut self, arg_matches: &ArgMatches) {
-        let quite: bool = arg_matches.get_one::<bool>("quiet").unwrap().to_owned();
+    pub fn global_vars_set(mut self, arg_matches: &ArgMatches) -> Result<Self, Box<dyn Error>> {
+        let quite: bool = arg_matches
+            .get_one::<bool>("quiet")
+            .ok_or("無法取得靜默執行參數")?
+            .to_owned();
         self.shell.set_quiet(quite);
+        Ok(self)
     }
 
     pub fn init_project(&self) -> Result<&Self, Box<dyn Error>> {
@@ -37,7 +42,7 @@ impl GlobalContext {
 
         self.project_config
             .set(project_config)
-            .expect("專案設定檔無法寫回 gctx");
+            .map_err(|_| "專案設定檔無法寫回 gctx")?;
         Ok(self)
     }
 }

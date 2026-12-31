@@ -9,13 +9,13 @@ mod ops;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let arg_match = cli::cli().get_matches();
-    let mut gctx = GlobalContext::new();
-    gctx.global_vars_set(&arg_match);
+    let gctx = GlobalContext::new().global_vars_set(&arg_match)?;
 
     arg_match
         .subcommand()
-        .map(|(s, a)| commands::builtin_exec(s).unwrap()(&mut gctx, a))
-        .transpose()?;
+        .and_then(|(s, a)| commands::builtin_exec(s).map(|cmd| (cmd, a)))
+        .ok_or_else(|| Box::<dyn std::error::Error>::from("不存在此 subcommand"))
+        .and_then(|(cmd, a)| cmd(&gctx, a))?;
 
     Ok(())
 }

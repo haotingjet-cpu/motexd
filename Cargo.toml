@@ -5,14 +5,14 @@ members = [
     "crates/docs",
     "crates/utils",
     "crates/motexd-util-terminal",
-    "crates/motexd-util-depency"
+    "crates/motexd-util-support"
 ]
 
 [workspace.dependencies]
 docs = {path = "crates/docs"}
 utils = {path = "crates/utils"}
 motexd-util-terminal = {path = "crates/motexd-util-terminal"}
-motexd-util-depency = {path = "crates/motexd-util-depency"}
+motexd-util-support = {path = "crates/motexd-util-support"}
 
 # thiserror = "2.0.21"
 clap = { version = "4.6.10", features = ["derive"] }

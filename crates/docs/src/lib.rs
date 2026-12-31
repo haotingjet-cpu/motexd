@@ -1,6 +1,6 @@
 pub use crate::defalt_template::create_defalt_template;
 
-use motexd_util_depency::{DepOption, DependentPackage};
+use motexd_util_support::{DepOption, DependentPackage};
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::{error::Error, fs, path::Path};

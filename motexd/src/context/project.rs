@@ -1,6 +1,5 @@
-use motexd_util_depency::DependentPackage;
+use motexd_util_support::{DependentPackage, SupportedCompiler};
 use std::{error::Error, path::PathBuf};
-use utils::Istr;
 
 use crate::GlobalContext;
 
@@ -97,7 +96,7 @@ impl ProjectConfiguration {
             f_print(colerize("version     ", &self.version).to_string());
             f_print(colerize("authors     ", &("[".to_owned() + &self.authors.join(", ") + "]")).to_string());
 
-            if self.doi.as_str() != "" {
+            if !self.doi.is_empty() {
             f_print(colerize("doi         ", &self.doi).to_string())
             }
 
@@ -113,52 +112,5 @@ impl ProjectConfiguration {
             f_print(format!("{}","╰─────────────────────────────────────────╯".bright_cyan()));
         };
         self
-    }
-}
-
-#[derive(Debug)]
-pub enum SupportedCompiler {
-    Lualatex,
-    Xelatex,
-}
-
-impl SupportedCompiler {
-    pub fn pdf_mode_num(&self) -> i8 {
-        match self {
-            Self::Lualatex => 4,
-            Self::Xelatex => 5,
-        }
-    }
-
-    pub fn compile_val(&self, args: Vec<&str>) -> Istr {
-        let args_line = args.join(" ");
-
-        let w = match self {
-            Self::Lualatex => {
-                format!("$lualatex = 'lualatex {} %O %S';", args_line)
-            }
-            Self::Xelatex => {
-                format!("$xelatex = 'xelatex {} %O %S';", args_line)
-            }
-        };
-        w.into()
-    }
-
-    pub fn from_string(engine: String) -> Result<Self, Box<dyn Error>> {
-        match engine.as_str().trim() {
-            "lualatex" => Ok(Self::Lualatex),
-            "xelatex" => Ok(Self::Xelatex),
-            _ => {
-                let s = format!("{} is not supported", engine);
-                Err(s.into())
-            }
-        }
-    }
-
-    pub fn to_string(&self) -> &str {
-        match self {
-            Self::Lualatex => "lualatex",
-            Self::Xelatex => "xelatex",
-        }
     }
 }

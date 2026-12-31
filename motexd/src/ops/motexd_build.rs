@@ -10,6 +10,7 @@ use std::process::{Command, Stdio};
 use std::fs::File;
 use std::io::Write;
 use utils::Istr;
+pub mod build_distribute;
 pub mod pre_build;
 
 pub struct BuildOptions {

@@ -89,7 +89,7 @@ pub fn build_without_latexmk(gctx: &GlobalContext, _: &BuildOptions) -> Result<(
         )?;
 
         if let Some(compiler) = next_compiler {
-            let cmd = get_build_cmd_without_latexmk(gctx, compiler, &*entry_name)?;
+            let cmd = get_build_cmd_without_latexmk(gctx, compiler, &entry_name)?;
             cmd_run(gctx, cmd)?;
         } else {
             break;

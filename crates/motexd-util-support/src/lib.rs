@@ -79,7 +79,7 @@ impl SupportedCompiler {
             Self::Xelatex => {
                 format!("$xelatex = 'xelatex {} %O %S';", args_line)
             }
-            Self::Biber => format!("$bibtex_use = 2;"),
+            Self::Biber => "$bibtex_use = 2;".to_owned(),
             Self::Bibtex => "".to_owned(),
         };
         w.into()

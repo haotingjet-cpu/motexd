@@ -3,7 +3,7 @@ use std::{
     fmt,
     fs::{self, OpenOptions},
     io::{BufRead, BufReader},
-    path::PathBuf,
+    path::{Path, PathBuf},
 };
 
 use motexd_util_support::{BibBackend, SupportedCompiler};
@@ -33,14 +33,14 @@ impl Tracker {
         entry_name: &str,
         compiler: SupportedCompiler,
         bib_backend: &Option<BibBackend>,
-        temp_dir_path: &PathBuf,
+        temp_dir_path: &Path,
     ) -> Result<Option<SupportedCompiler>, Box<dyn Error>> {
         if self.run_times >= MAX_RUN_TIME {
             return Err(format!("編譯出錯，已編譯超過 {} 次", MAX_RUN_TIME).into());
         }
         self.run_times += 1;
 
-        let mut need_track_files = get_all_to_track_file_path(&temp_dir_path, entry_name);
+        let mut need_track_files = get_all_to_track_file_path(temp_dir_path, entry_name);
         self.delete_repeat_or_deleted_file(&mut need_track_files)
             .iter_push(need_track_files.into_iter());
 
@@ -66,13 +66,12 @@ impl Tracker {
             None => false,
         };
 
-        if !self.bib_has_run || bib_source_changed {
-            if let Some(bib_compiler) =
-                self.check_bib_needed(entry_name, bib_backend, &temp_dir_path)?
-            {
-                self.bib_has_run = true;
-                return Ok(Some(bib_compiler));
-            }
+        if (!self.bib_has_run || bib_source_changed)
+            && let Some(bib_compiler) =
+                self.check_bib_needed(entry_name, bib_backend, temp_dir_path)?
+        {
+            self.bib_has_run = true;
+            return Ok(Some(bib_compiler));
         }
 
         if self.run_times == 1 || self.tracked_file.iter().any(|t| t.changed) {
@@ -86,7 +85,7 @@ impl Tracker {
         &self,
         entry_name: &str,
         bib_backend: &Option<BibBackend>,
-        temp_dir_path: &PathBuf,
+        temp_dir_path: &Path,
     ) -> Result<Option<SupportedCompiler>, Box<dyn Error>> {
         match bib_backend {
             Some(BibBackend::Bibtex) => {
@@ -104,7 +103,6 @@ impl Tracker {
                 let mut has_cite = false;
 
                 for line in buf_reader.lines() {
-                    // 使用 lossy 讀取或處理可能的編碼問題
                     let line = line.unwrap_or_default();
                     has_bib = has_bib || bib_check.is_match(&line);
                     has_cite = has_cite || cite_check.is_match(&line);
@@ -160,7 +158,7 @@ impl Tracker {
     }
 }
 
-fn get_all_to_track_file_path(parent_dir: &PathBuf, entry_name: &str) -> Vec<PathBuf> {
+fn get_all_to_track_file_path(parent_dir: &Path, entry_name: &str) -> Vec<PathBuf> {
     TRACK_FILE_EXTENSION_LIST
         .iter()
         .filter_map(|ext| {

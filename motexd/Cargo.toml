@@ -7,8 +7,10 @@ edition = "2024"
 docs = {workspace = true}
 utils = {workspace = true}
 clap = {workspace = true}
+sha2 = {workspace = true}
 motexd-util-terminal = {workspace = true}
 motexd-util-support = {workspace = true}
+motexd-util-tracker = {workspace = true}
 
 owo-colors = "4.4.2"
 

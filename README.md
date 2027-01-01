@@ -10,6 +10,10 @@
 2. `motexd new project_name` 建立專案
 3. `motexd build` 編譯 latex
 
+## P0 優先修正
+1. `motexd build` 不依賴 latexmk
+2. 精確管理 相對、絕對路徑
+
 ## 預計實現功能
 1. `motexd init` 建立專案
 2. `motexd build --watch` 編譯 latex

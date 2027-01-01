@@ -7,18 +7,31 @@ use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
+use motexd_util_support::SupportedCompiler;
+use motexd_util_tracker::Tracker;
 use std::fs::File;
 use std::io::Write;
 use utils::Istr;
-pub mod build_distribute;
+
 pub mod pre_build;
 
+#[derive(Debug)]
 pub struct BuildOptions {
     pub watch: bool,
     pub view: bool,
+    pub use_latexmk: bool,
 }
 
 pub fn build(gctx: &GlobalContext, opts: &BuildOptions) -> Result<(), Box<dyn Error>> {
+    if opts.use_latexmk {
+        build_with_latexmk(gctx, opts)?;
+    } else {
+        build_without_latexmk(gctx, opts)?;
+    }
+    Ok(())
+}
+
+pub fn build_with_latexmk(gctx: &GlobalContext, opts: &BuildOptions) -> Result<(), Box<dyn Error>> {
     gctx.init_project()?;
 
     let project_config = gctx
@@ -46,6 +59,64 @@ pub fn build(gctx: &GlobalContext, opts: &BuildOptions) -> Result<(), Box<dyn Er
         gctx.cwd.join(&project_config.dist),
     )?;
 
+    Ok(())
+}
+
+pub fn build_without_latexmk(gctx: &GlobalContext, _: &BuildOptions) -> Result<(), Box<dyn Error>> {
+    gctx.init_project()?;
+
+    let project_config = gctx
+        .project_config
+        .get()
+        .ok_or("專案設定檔無法從 gctx 打開")?;
+    project_config.display(gctx);
+
+    let mut tracker = Tracker::new();
+
+    let entry_name = project_config
+        .entry
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+
+    self::pre_build::pre_build(gctx)?;
+    loop {
+        let next_compiler = tracker.get_next_compiler(
+            entry_name.as_str(),
+            project_config.compiler.clone(),
+            &project_config.bib_backend,
+            &gctx.cwd.join(&project_config.temp_dir_path),
+        )?;
+
+        if let Some(compiler) = next_compiler {
+            let cmd = get_build_cmd_without_latexmk(gctx, compiler, &*entry_name)?;
+            cmd_run(gctx, cmd)?;
+        } else {
+            break;
+        }
+    }
+    move_pdf(
+        gctx.cwd.join(&project_config.temp_dir_path),
+        gctx.cwd.join(&project_config.dist),
+    )?;
+    Ok(())
+}
+
+fn cmd_run(gctx: &GlobalContext, mut cmd: Command) -> Result<(), Box<dyn Error>> {
+    let mut child = cmd.stdout(Stdio::piped()).spawn()?;
+
+    let stdout = child.stdout.take().ok_or("無法取得 stdout")?;
+    let reader = BufReader::new(stdout);
+
+    for line in reader.lines() {
+        match line {
+            Ok(text) => gctx.shell.println(format!("│ {}", text)),
+            Err(e) => gctx.shell.eprintln(format!("│ {}", e)),
+        }
+    }
+
+    let status = child.wait()?;
+    gctx.shell.println(format!("進程結束，狀態碼: {}", status));
     Ok(())
 }
 
@@ -83,21 +154,34 @@ fn build_cmd(gctx: &GlobalContext, temp_dir: PathBuf, watch: bool) -> Result<(),
 
     cmd.arg("-r").arg(path);
 
-    let mut child = cmd.stdout(Stdio::piped()).spawn()?;
+    cmd_run(gctx, cmd)?;
+    Ok(())
+}
 
-    let stdout = child.stdout.take().ok_or("無法取得 stdout")?;
-    let reader = BufReader::new(stdout);
-
-    for line in reader.lines() {
-        match line {
-            Ok(text) => gctx.shell.println(format!("│ {}", text)),
-            Err(e) => gctx.shell.eprintln(format!("│ {}", e)),
+fn get_build_cmd_without_latexmk(
+    gctx: &GlobalContext,
+    compiler: SupportedCompiler,
+    entry_name: &str,
+) -> Result<Command, Box<dyn Error>> {
+    let mut cmd = Command::new(compiler.to_string());
+    let project = gctx.project_config.get().ok_or("無法勘起 project config")?;
+    let tmp_dir = gctx.cwd.join(&project.temp_dir_path);
+    match compiler {
+        SupportedCompiler::Biber => {
+            let mut entry = project.entry.clone();
+            entry.set_extension("");
+            cmd.arg(format!("--output-directory={}", tmp_dir.display()));
+            cmd.arg(entry_name);
+        }
+        SupportedCompiler::Bibtex => {
+            todo!("bibtex not support")
+        }
+        _ => {
+            cmd.arg(format!("-output-directory={}", tmp_dir.display()));
+            cmd.arg(&project.entry);
         }
     }
-
-    let status = child.wait()?;
-    gctx.shell.println(format!("進程結束，狀態碼: {}", status));
-    Ok(())
+    Ok(cmd)
 }
 
 fn write_latexmkrc_file(

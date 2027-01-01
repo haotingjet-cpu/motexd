@@ -1,6 +1,6 @@
 use std::{
     error::Error,
-    fmt::{self, Write},
+    fmt::{self, Display, Write},
 };
 use utils::Istr;
 
@@ -17,10 +17,18 @@ pub enum DepOption {
     Detail { name: String, info: String },
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum SupportedCompiler {
     Lualatex,
     Xelatex,
+    Biber,
+    Bibtex,
+}
+
+#[derive(Debug)]
+pub enum BibBackend {
+    Bibtex,
+    Biber,
 }
 
 impl fmt::Display for DepOption {
@@ -56,6 +64,8 @@ impl SupportedCompiler {
         match self {
             Self::Lualatex => 4,
             Self::Xelatex => 5,
+            Self::Biber => 2,
+            Self::Bibtex => -1,
         }
     }
 
@@ -69,12 +79,15 @@ impl SupportedCompiler {
             Self::Xelatex => {
                 format!("$xelatex = 'xelatex {} %O %S';", args_line)
             }
+            Self::Biber => format!("$bibtex_use = 2;"),
+            Self::Bibtex => "".to_owned(),
         };
         w.into()
     }
 
-    pub fn from_string(engine: String) -> Result<Self, Box<dyn Error>> {
-        match engine.as_str().trim() {
+    pub fn from_string<'a>(engine: impl Into<&'a str> + Display) -> Result<Self, Box<dyn Error>> {
+        let engine = engine.into();
+        match engine.trim() {
             "lualatex" => Ok(Self::Lualatex),
             "xelatex" => Ok(Self::Xelatex),
             _ => {
@@ -88,6 +101,29 @@ impl SupportedCompiler {
         match self {
             Self::Lualatex => "lualatex",
             Self::Xelatex => "xelatex",
+            Self::Biber => "biber",
+            Self::Bibtex => "bibtex",
         }
+    }
+}
+
+impl BibBackend {
+    pub fn from_string(w: &str) -> Result<Self, Box<dyn Error>> {
+        match w {
+            "biber" => Ok(Self::Biber),
+            "bibtex" => Ok(Self::Bibtex),
+            _ => Err("bib backend not support".into()),
+        }
+    }
+}
+
+impl fmt::Display for BibBackend {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let s = match self {
+            Self::Biber => "biber",
+            Self::Bibtex => "bibtex",
+        };
+
+        write!(f, "{}", s)
     }
 }

@@ -1,0 +1,13 @@
+[package]
+name = "motexd-util-tracker"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+motexd-util-support = {workspace = true}
+sha2 = {workspace = true}
+regex = "1.13.2"
+
+
+[lints]
+workspace = true

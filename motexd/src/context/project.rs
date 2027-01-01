@@ -1,4 +1,4 @@
-use motexd_util_support::{DependentPackage, SupportedCompiler};
+use motexd_util_support::{BibBackend, DependentPackage, SupportedCompiler};
 use std::{error::Error, path::PathBuf};
 
 use crate::GlobalContext;
@@ -16,7 +16,7 @@ pub struct ProjectConfiguration {
     pub entry: PathBuf,
     pub dist: PathBuf,
     pub bib_path: Vec<String>,
-    pub bib_backend: Option<String>,
+    pub bib_backend: Option<BibBackend>,
     pub dependences: Vec<DependentPackage>,
 }
 
@@ -46,7 +46,7 @@ impl ProjectConfiguration {
         use docs::read_toml;
         let config = read_toml(&path)?;
 
-        let compiler = SupportedCompiler::from_string(config.compiler())?;
+        let compiler = SupportedCompiler::from_string(&*config.compiler())?;
 
         let project = ProjectConfiguration {
             path: path.parent().ok_or("what?")?.to_path_buf(),
@@ -61,7 +61,9 @@ impl ProjectConfiguration {
                 .unwrap_or_else(|| "./motexd".to_owned())
                 .into(),
             bib_path: config.bib_path(),
-            bib_backend: config.bib_baackend(),
+            bib_backend: config
+                .bib_baackend()
+                .and_then(|a| BibBackend::from_string(a.as_str()).ok()),
             dependences: config.get_dependences(),
             entry: config
                 .entry()
@@ -106,7 +108,7 @@ impl ProjectConfiguration {
             f_print(colerize("entry       ", self.entry.to_str().unwrap_or("un_set")).to_string());
             f_print(colerize("shell_escape", if self.shell_escape { "true" } else { "false" }).to_string());
         if let Some(backend) = &self.bib_backend {
-            f_print(colerize("bib backend ", backend).to_string());
+            f_print(colerize("bib backend ", &backend.to_string()).to_string());
             f_print(colerize("bib path    ", &("[".to_owned() + &self.bib_path.join(", ") + "]")).to_string());
         };
             f_print(format!("{}","╰─────────────────────────────────────────╯".bright_cyan()));

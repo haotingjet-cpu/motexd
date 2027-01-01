@@ -4,27 +4,27 @@ use std::path::{Path, PathBuf};
 
 #[derive(Debug, PartialEq, Eq, Hash)]
 #[repr(transparent)]
-pub struct RefPath {
+pub struct RelPath {
     path: Path,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct RefPathBuf {
+pub struct RelPathBuf {
     path: PathBuf,
 }
 
-impl RefPath {
+impl RelPath {
     pub fn new<S: AsRef<Path> + ?Sized>(s: &S) -> Option<&Self> {
         let p = s.as_ref();
         if p.is_relative() {
-            Some(unsafe { &*(p as *const Path as *const RefPath) })
+            Some(unsafe { &*(p as *const Path as *const RelPath) })
         } else {
             None
         }
     }
 
-    pub fn join(&self, oth: &RefPath) -> RefPathBuf {
-        RefPathBuf {
+    pub fn join(&self, oth: &RelPath) -> RelPathBuf {
+        RelPathBuf {
             path: self.path.join(&oth.path),
         }
     }
@@ -34,7 +34,7 @@ impl RefPath {
     }
 }
 
-impl RefPathBuf {
+impl RelPathBuf {
     pub fn new<P: Into<PathBuf>>(p: P) -> Option<Self> {
         let path = p.into();
         if path.is_relative() {
@@ -44,32 +44,32 @@ impl RefPathBuf {
         }
     }
 
-    pub fn push(&mut self, oth: &RefPath) {
+    pub fn push(&mut self, oth: &RelPath) {
         self.path.push(&oth.path);
     }
 
-    pub fn as_ref_path(&self) -> &RefPath {
-        unsafe { &*(self.path.as_path() as *const Path as *const RefPath) }
+    pub fn as_ref_path(&self) -> &RelPath {
+        unsafe { &*(self.path.as_path() as *const Path as *const RelPath) }
     }
 }
 
-impl Deref for RefPathBuf {
-    type Target = RefPath;
+impl Deref for RelPathBuf {
+    type Target = RelPath;
     fn deref(&self) -> &Self::Target {
         self.as_ref_path()
     }
 }
 
-impl Borrow<RefPath> for RefPathBuf {
-    fn borrow(&self) -> &RefPath {
+impl Borrow<RelPath> for RelPathBuf {
+    fn borrow(&self) -> &RelPath {
         self.as_ref_path()
     }
 }
 
-impl ToOwned for RefPath {
-    type Owned = RefPathBuf;
+impl ToOwned for RelPath {
+    type Owned = RelPathBuf;
     fn to_owned(&self) -> Self::Owned {
-        RefPathBuf {
+        RelPathBuf {
             path: self.path.to_path_buf(),
         }
     }
@@ -96,7 +96,7 @@ impl AbsPath {
         }
     }
 
-    pub fn join(&self, oth: &RefPath) -> AbsPathBuf {
+    pub fn join(&self, oth: &RelPath) -> AbsPathBuf {
         AbsPathBuf {
             path: self.path.join(&oth.path),
         }
@@ -122,7 +122,7 @@ impl AbsPathBuf {
     }
 
     /// 原地拼接相對路徑
-    pub fn push(&mut self, oth: &RefPath) {
+    pub fn push(&mut self, oth: &RelPath) {
         self.path.push(&oth.path);
     }
 
@@ -153,12 +153,12 @@ impl ToOwned for AbsPath {
     }
 }
 
-impl AsRef<Path> for RefPath {
+impl AsRef<Path> for RelPath {
     fn as_ref(&self) -> &Path {
         &self.path
     }
 }
-impl AsRef<Path> for RefPathBuf {
+impl AsRef<Path> for RelPathBuf {
     fn as_ref(&self) -> &Path {
         &self.path
     }

@@ -3,13 +3,13 @@ pub use crate::defalt_template::create_defalt_template;
 use motexd_util_support::{DepOption, DependentPackage};
 use serde::Deserialize;
 use std::collections::HashMap;
-use std::{error::Error, fs, path::Path};
+use std::{error::Error, fs};
 
 pub mod defalt_template;
 pub mod toml_define;
 use toml_define::{BibInfo, BuildInfo, Dependences, MainData};
 
-pub fn read_toml<P: AsRef<Path>>(path: P) -> Result<ProjectConfig, Box<dyn Error>> {
+pub fn read_toml<P: AsRef<std::path::Path>>(path: P) -> Result<ProjectConfig, Box<dyn Error>> {
     let raw_file = fs::read_to_string(path)?;
     let project_config: ProjectConfig = toml::from_str(&raw_file)?;
 

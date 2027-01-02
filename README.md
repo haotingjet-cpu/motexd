@@ -1,5 +1,16 @@
-# Motexd
-一個現代化的中文 latex 專案管理器
+<div align="center">
+    <div>
+    <h1>Motexd</h1>
+    <h3>一個現代化的中文 latex 專案管理器</h3>
+    <p>告別麻煩的古老管理器，簡化複雜的 latex 建置語法</p>
+    </div>
+    <div>
+        <img alt="GitHub License" src="https://img.shields.io/github/license/haotingjet-cpu/motexd">
+        <img src="https://shields.io/badge/-Rust-3776AB?style=flat&logo=rust" alt="Rust">
+        <img src="https://img.shields.io/badge/-LaTeX-008080?style=flat&logo=latex&logoColor=white", alt="LaTex">
+        <img src="https://img.shields.io/badge/latexmk-008080?style=flat-square&logoColor=white">
+    </div>
+</div>
 
 ## 功能專注點
 1. 中文使用者的使用體感
@@ -11,8 +22,7 @@
 3. `motexd build` 編譯 latex
 
 ## P0 優先修正
-1. `motexd build` 不依賴 latexmk
-2. 精確管理 相對、絕對路徑
+1. pre-build 確認是否有衝突
 
 ## 預計實現功能
 1. `motexd init` 建立專案
@@ -32,7 +42,7 @@
 ```
 project/
 ├── motexd/                 # [隱藏] 編譯中間產物 (.aux, .log, .bbl)，Git 自動忽略
-│   └── motexd_prelude.tex  # 由 motexd 管理的設定檔內容 (usepackage)
+│   └── use_package.tex     # 由 motexd 管理的設定檔內容 (usepackage)
 ├── dist/                   # 最終輸出的乾淨 PDF 存放處 (例如 dist/main.pdf)
 ├── src/                    # 所有原始碼與資源的統一根目錄
 │   ├── main.tex            # 主文件

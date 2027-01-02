@@ -1,6 +1,11 @@
-use std::borrow::Borrow;
-use std::ops::Deref;
-use std::path::{Path, PathBuf};
+use std::{
+    borrow::{Borrow, Cow},
+    ffi::OsStr,
+    fmt,
+    ops::Deref,
+    path::{Display, Path, PathBuf},
+    str::FromStr,
+};
 
 #[derive(Debug, PartialEq, Eq, Hash)]
 #[repr(transparent)]
@@ -11,6 +16,34 @@ pub struct RelPath {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct RelPathBuf {
     path: PathBuf,
+}
+
+pub trait PathUtils {
+    fn exists(&self) -> bool;
+}
+
+impl PathUtils for AbsPathBuf {
+    fn exists(&self) -> bool {
+        self.as_path().exists()
+    }
+}
+
+impl PathUtils for AbsPath {
+    fn exists(&self) -> bool {
+        self.as_path().exists()
+    }
+}
+
+impl PathUtils for RelPath {
+    fn exists(&self) -> bool {
+        self.as_path().exists()
+    }
+}
+
+impl PathUtils for RelPathBuf {
+    fn exists(&self) -> bool {
+        self.as_path().exists()
+    }
 }
 
 impl RelPath {
@@ -42,6 +75,14 @@ impl RelPathBuf {
         } else {
             None
         }
+    }
+
+    pub fn set_extension<S: AsRef<OsStr>>(&mut self, s: S) {
+        self.path.set_extension(s);
+    }
+
+    pub fn extension(&mut self) -> Option<&OsStr> {
+        self.path.extension()
     }
 
     pub fn push(&mut self, oth: &RelPath) {
@@ -102,6 +143,10 @@ impl AbsPath {
         }
     }
 
+    pub fn is_file(&self) -> bool {
+        self.path.is_file()
+    }
+
     pub fn parent(&self) -> Option<&AbsPath> {
         self.path.parent().and_then(AbsPath::new)
     }
@@ -128,6 +173,10 @@ impl AbsPathBuf {
 
     pub fn as_abs_path(&self) -> &AbsPath {
         unsafe { &*(self.path.as_path() as *const Path as *const AbsPath) }
+    }
+
+    pub fn extension(&self) -> Option<&OsStr> {
+        self.path.extension()
     }
 }
 
@@ -171,5 +220,72 @@ impl AsRef<Path> for AbsPath {
 impl AsRef<Path> for AbsPathBuf {
     fn as_ref(&self) -> &Path {
         &self.path
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct PathParseError(String);
+
+impl fmt::Display for PathParseError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.0)
+    }
+}
+
+impl AbsPath {
+    pub fn to_abs_path_buf(&self) -> AbsPathBuf {
+        AbsPathBuf {
+            path: self.path.to_path_buf(),
+        }
+    }
+}
+
+impl std::error::Error for PathParseError {}
+
+impl FromStr for AbsPathBuf {
+    type Err = PathParseError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let path = PathBuf::from(s);
+        AbsPathBuf::new(path)
+            .ok_or_else(|| PathParseError(format!("必須是絕對路徑，但收到: '{}'", s)))
+    }
+}
+
+impl FromStr for RelPathBuf {
+    type Err = PathParseError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let path = PathBuf::from(s);
+        RelPathBuf::new(path)
+            .ok_or_else(|| PathParseError(format!("必須是相對路徑，但收到: '{}'", s)))
+    }
+}
+
+impl RelPath {
+    pub fn to_str(&self) -> Option<&str> {
+        self.path.to_str()
+    }
+
+    pub fn to_string_lossy(&self) -> Cow<'_, str> {
+        self.path.to_string_lossy()
+    }
+
+    pub fn display(&self) -> Display<'_> {
+        self.path.display()
+    }
+}
+
+impl AbsPath {
+    pub fn to_str(&self) -> Option<&str> {
+        self.path.to_str()
+    }
+
+    pub fn to_string_lossy(&self) -> Cow<'_, str> {
+        self.path.to_string_lossy()
+    }
+
+    pub fn display(&self) -> Display<'_> {
+        self.path.display()
     }
 }

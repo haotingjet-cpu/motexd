@@ -1,11 +1,12 @@
 use std::error::Error;
 use std::fs::{self, File};
-use std::path::{Path, PathBuf};
+
+use crate::path::{AbsPath, RelPath};
 
 pub fn construct(
-    parent: &PathBuf,
-    dirs: Vec<&PathBuf>,
-    files: Vec<&PathBuf>,
+    parent: &AbsPath,
+    dirs: Vec<&RelPath>,
+    files: Vec<&RelPath>,
 ) -> Result<(), Box<dyn Error>> {
     fs::create_dir_all(parent)?;
 
@@ -22,6 +23,6 @@ pub fn construct(
     Ok(())
 }
 
-pub fn create_file_with_dirs<P: AsRef<Path>>(path: P) -> Result<(), Box<dyn Error>> {
+pub fn create_file_with_dirs<P: AsRef<std::path::Path>>(path: P) -> Result<(), Box<dyn Error>> {
     File::create(path).map(|_| ()).map_err(|e| e.into())
 }

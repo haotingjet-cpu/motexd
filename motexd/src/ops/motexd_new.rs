@@ -1,14 +1,14 @@
 use crate::GlobalContext;
 use crate::context::project::ProjectConfiguration;
+use std::error::Error;
 use std::fs::{File, OpenOptions};
 use std::io::Write;
-use std::path::Path;
 use std::process::Command;
-use std::{error::Error, path::PathBuf};
 use utils::construct::construct;
+use utils::path::{AbsPathBuf, PathUtils, RelPath, RelPathBuf};
 
 pub struct NewOptions {
-    pub parent_folder: PathBuf,
+    pub parent_folder: AbsPathBuf,
     pub name: String,
     pub with_git: bool,
 }
@@ -16,19 +16,23 @@ pub struct NewOptions {
 pub fn new(_: &GlobalContext, opts: &NewOptions) -> Result<(), Box<dyn Error>> {
     create_files(opts)?;
 
-    let project = ProjectConfiguration::new(&opts.name, opts.parent_folder.to_owned());
+    let project = ProjectConfiguration::new(&opts.name, opts.parent_folder.to_owned()).unwrap();
 
-    let project_path = opts.parent_folder.join(&opts.name);
+    let name = RelPathBuf::new(&opts.name).unwrap();
+
+    let project_path = opts.parent_folder.join(&name);
 
     if opts.with_git {
         check_to_init_git(&project_path)?;
     }
 
-    let mut toml_file = open_opts().open(project_path.join(Path::new("Motexd.toml")))?;
+    let mut toml_file =
+        open_opts().open(project_path.join(RelPath::new("Motexd.toml").unwrap()))?;
 
     construct_toml_file(&mut toml_file, &project.name)?;
 
-    let mut main_tex_file = open_opts().open(project_path.join(Path::new("src/main.tex")))?;
+    let mut main_tex_file =
+        open_opts().open(project_path.join(RelPath::new("src/main.tex").unwrap()))?;
 
     create_main_tex(&mut main_tex_file)?;
 
@@ -42,11 +46,11 @@ fn open_opts() -> OpenOptions {
 }
 
 fn create_files(opts: &NewOptions) -> Result<(), Box<dyn Error>> {
-    if !opts.parent_folder.exists() {
+    if !opts.parent_folder.as_path().exists() {
         return Err("{opts.parent_folder} is not exist".into());
     }
 
-    let project_path = opts.parent_folder.join(&opts.name);
+    let project_path = opts.parent_folder.join(RelPath::new(&opts.name).unwrap());
 
     if project_path.exists() {
         return Err("專案 已存在".into());
@@ -56,9 +60,9 @@ fn create_files(opts: &NewOptions) -> Result<(), Box<dyn Error>> {
     construct(
         &project_path,
         vec![
-            &PathBuf::from("dist"),
-            &PathBuf::from("motexd"),
-            &PathBuf::from("src"),
+            &RelPath::new("dist").unwrap(),
+            &RelPath::new("motexd").unwrap(),
+            &RelPath::new("src").unwrap(),
         ],
         vec![],
     )?;
@@ -73,7 +77,7 @@ pub fn construct_toml_file(toml_file: &mut File, name: &str) -> Result<(), Box<d
     Ok(())
 }
 
-fn check_to_init_git(project_path: &PathBuf) -> Result<(), Box<dyn Error>> {
+fn check_to_init_git(project_path: &AbsPathBuf) -> Result<(), Box<dyn Error>> {
     let has_git = {
         let mut cmd = Command::new("git");
         cmd.arg("--version");
@@ -86,11 +90,12 @@ fn check_to_init_git(project_path: &PathBuf) -> Result<(), Box<dyn Error>> {
 
     if has_git {
         let mut cmd = Command::new("git");
-        cmd.arg("init").arg(project_path);
+        cmd.arg("init").arg(project_path.as_path());
 
         cmd.output()?;
 
-        let mut gitignore_file = open_opts().open(project_path.join(Path::new(".gitignore")))?;
+        let mut gitignore_file =
+            open_opts().open(project_path.join(&RelPathBuf::new(".gitignore").unwrap()))?;
 
         construct_gitignore(&mut gitignore_file)?;
     }

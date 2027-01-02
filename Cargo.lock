@@ -255,6 +255,7 @@ dependencies = [
  "motexd-util-support",
  "regex",
  "sha2",
+ "utils",
 ]
 
 [[package]]

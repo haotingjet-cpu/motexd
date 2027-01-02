@@ -1,6 +1,10 @@
 use clap::ArgMatches;
 use motexd_util_terminal::Shell;
-use std::{error::Error, path::PathBuf, sync::OnceLock};
+use std::{error::Error, sync::OnceLock};
+use utils::{
+    Pipe,
+    path::{AbsPathBuf, RelPath},
+};
 
 use project::ProjectConfiguration;
 
@@ -8,7 +12,7 @@ pub mod project;
 
 pub struct GlobalContext {
     pub project_config: OnceLock<ProjectConfiguration>,
-    pub cwd: PathBuf,
+    pub cwd: AbsPathBuf,
     pub shell: Shell,
 }
 
@@ -23,7 +27,9 @@ impl GlobalContext {
         GlobalContext {
             project_config: OnceLock::new(),
             #[allow(clippy::unwrap_used, reason = "無法取得工作目錄則必須 panic")]
-            cwd: std::env::current_dir().unwrap(),
+            cwd: std::env::current_dir()
+                .unwrap()
+                .pipe(|p| AbsPathBuf::new(p).unwrap()),
             shell: Shell::init(),
         }
     }
@@ -38,7 +44,8 @@ impl GlobalContext {
     }
 
     pub fn init_project(&self) -> Result<&Self, Box<dyn Error>> {
-        let project_config = ProjectConfiguration::init_from_path(self.cwd.join("Motexd.toml"))?;
+        let abs_path = self.cwd.join(RelPath::new("Motexd.toml").unwrap());
+        let project_config = ProjectConfiguration::init_from_path(abs_path)?;
 
         self.project_config
             .set(project_config)

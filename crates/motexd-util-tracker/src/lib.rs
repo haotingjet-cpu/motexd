@@ -3,12 +3,12 @@ use std::{
     fmt,
     fs::{self, OpenOptions},
     io::{BufRead, BufReader},
-    path::{Path, PathBuf},
 };
 
 use motexd_util_support::{BibBackend, SupportedCompiler};
 use regex::Regex;
 use sha2::{Digest, Sha256};
+use utils::path::{AbsPath, AbsPathBuf, RelPath};
 
 const TRACK_FILE_EXTENSION_LIST: &[&str] = &["aux", "toc", "bbl", "bcf"];
 const MAX_RUN_TIME: u8 = 5;
@@ -22,7 +22,7 @@ pub struct Tracker {
 
 #[derive(Debug)]
 pub struct TrackedFile {
-    pub file_path: PathBuf,
+    pub file_path: AbsPathBuf,
     pub old_sha256: Option<[u8; 32]>,
     pub changed: bool,
 }
@@ -33,7 +33,7 @@ impl Tracker {
         entry_name: &str,
         compiler: SupportedCompiler,
         bib_backend: &Option<BibBackend>,
-        temp_dir_path: &Path,
+        temp_dir_path: &AbsPath,
     ) -> Result<Option<SupportedCompiler>, Box<dyn Error>> {
         if self.run_times >= MAX_RUN_TIME {
             return Err(format!("編譯出錯，已編譯超過 {} 次", MAX_RUN_TIME).into());
@@ -85,11 +85,12 @@ impl Tracker {
         &self,
         entry_name: &str,
         bib_backend: &Option<BibBackend>,
-        temp_dir_path: &Path,
+        temp_dir_path: &AbsPath,
     ) -> Result<Option<SupportedCompiler>, Box<dyn Error>> {
         match bib_backend {
             Some(BibBackend::Bibtex) => {
-                let aux_path = temp_dir_path.join(format!("{}.aux", entry_name));
+                let aux_path =
+                    temp_dir_path.join(RelPath::new(&format!("{}.aux", entry_name)).unwrap());
                 if !aux_path.is_file() {
                     return Ok(None);
                 }
@@ -113,8 +114,9 @@ impl Tracker {
                 }
             }
             Some(BibBackend::Biber) => {
-                let bcf_path = temp_dir_path.join(format!("{}.bcf", entry_name));
-                if !bcf_path.is_file() {
+                let bcf_path =
+                    temp_dir_path.join(RelPath::new(&format!("{}.bcf", entry_name)).unwrap());
+                if !bcf_path.as_path().is_file() {
                     return Ok(None);
                 }
 
@@ -139,7 +141,7 @@ impl Tracker {
         Ok(None)
     }
 
-    fn delete_repeat_or_deleted_file(&mut self, v_2: &mut Vec<PathBuf>) -> &mut Self {
+    fn delete_repeat_or_deleted_file(&mut self, v_2: &mut Vec<AbsPathBuf>) -> &mut Self {
         // v_1 保留交集
         let v_1 = &mut self.tracked_file;
         v_1.retain(|f| v_2.contains(&f.file_path));
@@ -149,7 +151,7 @@ impl Tracker {
         self
     }
 
-    fn iter_push(&mut self, to_push: impl Iterator<Item = PathBuf>) {
+    fn iter_push(&mut self, to_push: impl Iterator<Item = AbsPathBuf>) {
         to_push.for_each(|path| self.tracked_file.push(TrackedFile::new(path)));
     }
 
@@ -158,18 +160,22 @@ impl Tracker {
     }
 }
 
-fn get_all_to_track_file_path(parent_dir: &Path, entry_name: &str) -> Vec<PathBuf> {
+fn get_all_to_track_file_path(parent_dir: &AbsPath, entry_name: &str) -> Vec<AbsPathBuf> {
     TRACK_FILE_EXTENSION_LIST
         .iter()
         .filter_map(|ext| {
-            let path = parent_dir.join(format!("{}.{}", entry_name, ext));
-            if path.is_file() { Some(path) } else { None }
+            let path = parent_dir.join(RelPath::new(&format!("{}.{}", entry_name, ext)).unwrap());
+            if path.as_path().is_file() {
+                Some(path)
+            } else {
+                None
+            }
         })
         .collect()
 }
 
 impl TrackedFile {
-    pub fn new(path: PathBuf) -> Self {
+    pub fn new(path: AbsPathBuf) -> Self {
         Self {
             file_path: path,
             old_sha256: None,

@@ -18,9 +18,8 @@ pub fn clean(gctx: &GlobalContext, _: CleanOptions) -> Result<(), Box<dyn Error>
 
 use std::fs;
 use std::io;
-use std::path::Path;
 
-fn delete_files_only_in_folder<P: AsRef<Path>>(dir_path: P) -> io::Result<()> {
+fn delete_files_only_in_folder<P: AsRef<std::path::Path>>(dir_path: P) -> io::Result<()> {
     for entry in fs::read_dir(dir_path)? {
         let entry = entry?;
         let path = entry.path();

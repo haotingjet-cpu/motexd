@@ -4,7 +4,6 @@ pub use crate::context::project::ProjectConfiguration;
 use std::error::Error;
 use std::fs;
 use std::io::{BufRead, BufReader};
-use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
 use motexd_util_support::SupportedCompiler;
@@ -12,6 +11,7 @@ use motexd_util_tracker::Tracker;
 use std::fs::File;
 use std::io::Write;
 use utils::Istr;
+use utils::path::{AbsPath, RelPath};
 
 pub mod pre_build;
 
@@ -44,19 +44,19 @@ pub fn build_with_latexmk(gctx: &GlobalContext, opts: &BuildOptions) -> Result<(
 
     write_latexmkrc_file(
         project_config,
-        gctx.cwd.join(&project_config.temp_dir_path),
+        &gctx.cwd.join(&project_config.temp_dir_path),
         opts.view,
     )?;
 
     build_cmd(
         gctx,
-        gctx.cwd.join(&project_config.temp_dir_path),
+        &gctx.cwd.join(&project_config.temp_dir_path),
         opts.watch,
     )?;
 
     move_pdf(
-        gctx.cwd.join(&project_config.temp_dir_path),
-        gctx.cwd.join(&project_config.dist),
+        &gctx.cwd.join(&project_config.temp_dir_path),
+        &gctx.cwd.join(&project_config.dist),
     )?;
 
     Ok(())
@@ -75,6 +75,7 @@ pub fn build_without_latexmk(gctx: &GlobalContext, _: &BuildOptions) -> Result<(
 
     let entry_name = project_config
         .entry
+        .as_path()
         .file_stem()
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_default();
@@ -96,8 +97,8 @@ pub fn build_without_latexmk(gctx: &GlobalContext, _: &BuildOptions) -> Result<(
         }
     }
     move_pdf(
-        gctx.cwd.join(&project_config.temp_dir_path),
-        gctx.cwd.join(&project_config.dist),
+        &gctx.cwd.join(&project_config.temp_dir_path),
+        &gctx.cwd.join(&project_config.dist),
     )?;
     Ok(())
 }
@@ -120,7 +121,7 @@ fn cmd_run(gctx: &GlobalContext, mut cmd: Command) -> Result<(), Box<dyn Error>>
     Ok(())
 }
 
-fn move_pdf(temp_dir: PathBuf, dist_dir: PathBuf) -> Result<(), Box<dyn Error>> {
+fn move_pdf(temp_dir: &AbsPath, dist_dir: &AbsPath) -> Result<(), Box<dyn Error>> {
     fs::create_dir_all(&dist_dir)?;
 
     for entry in fs::read_dir(&temp_dir)? {
@@ -132,7 +133,7 @@ fn move_pdf(temp_dir: PathBuf, dist_dir: PathBuf) -> Result<(), Box<dyn Error>> 
             && ext.eq_ignore_ascii_case("pdf")
             && let Some(file_name) = path.file_name()
         {
-            let dest_path = dist_dir.join(file_name);
+            let dest_path = dist_dir.join(RelPath::new(file_name).unwrap());
 
             if fs::rename(&path, &dest_path).is_err() {
                 fs::copy(&path, &dest_path)?;
@@ -143,8 +144,8 @@ fn move_pdf(temp_dir: PathBuf, dist_dir: PathBuf) -> Result<(), Box<dyn Error>> 
     Ok(())
 }
 
-fn build_cmd(gctx: &GlobalContext, temp_dir: PathBuf, watch: bool) -> Result<(), Box<dyn Error>> {
-    let path = temp_dir.join(".latexmkrc");
+fn build_cmd(gctx: &GlobalContext, temp_dir: &AbsPath, watch: bool) -> Result<(), Box<dyn Error>> {
+    let path = temp_dir.join(RelPath::new(".latexmkrc").unwrap());
 
     let mut cmd = Command::new("latexmk");
 
@@ -152,7 +153,7 @@ fn build_cmd(gctx: &GlobalContext, temp_dir: PathBuf, watch: bool) -> Result<(),
         cmd.arg("-pvc");
     }
 
-    cmd.arg("-r").arg(path);
+    cmd.arg("-r").arg(path.as_path());
 
     cmd_run(gctx, cmd)?;
     Ok(())
@@ -178,7 +179,7 @@ fn get_build_cmd_without_latexmk(
         }
         _ => {
             cmd.arg(format!("-output-directory={}", tmp_dir.display()));
-            cmd.arg(&project.entry);
+            cmd.arg(&project.entry.as_path());
         }
     }
     Ok(cmd)
@@ -186,10 +187,10 @@ fn get_build_cmd_without_latexmk(
 
 fn write_latexmkrc_file(
     p: &ProjectConfiguration,
-    temp_dir_path: PathBuf,
+    temp_dir_path: &AbsPath,
     view: bool,
 ) -> Result<(), Box<dyn Error>> {
-    let mut f = File::create(temp_dir_path.join(".latexmkrc"))?;
+    let mut f = File::create(temp_dir_path.join(RelPath::new(".latexmkrc").unwrap()))?;
 
     let latexxmkrc_word = {
         let pdf_mode = Istr::from(format!("$pdf_mode = {};", p.compiler.pdf_mode_num()));

@@ -6,9 +6,9 @@ use std::{
 };
 
 use motexd_util_support::{BibBackend, SupportedCompiler};
+use motexd_utils::path::{AbsPath, AbsPathBuf, RelPath};
 use regex::Regex;
 use sha2::{Digest, Sha256};
-use utils::path::{AbsPath, AbsPathBuf, RelPath};
 
 const TRACK_FILE_EXTENSION_LIST: &[&str] = &["aux", "toc", "bbl", "bcf"];
 const MAX_RUN_TIME: u8 = 5;

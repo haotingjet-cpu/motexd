@@ -1,8 +1,8 @@
 use motexd_util_support::{BibBackend, DependentPackage, SupportedCompiler};
+use motexd_utils::Pipe;
+use motexd_utils::path::{AbsPathBuf, RelPathBuf};
 use std::error::Error;
 use std::fmt::Display;
-use utils::Pipe;
-use utils::path::{AbsPathBuf, RelPathBuf};
 
 use crate::GlobalContext;
 
@@ -46,7 +46,7 @@ impl ProjectConfiguration {
 impl ProjectConfiguration {
     #[allow(dead_code)]
     pub fn init_from_path(path: AbsPathBuf) -> Result<Self, Box<dyn Error>> {
-        use docs::read_toml;
+        use motexd_util_template::read_toml;
         let config = read_toml(&path)?;
 
         let compiler = SupportedCompiler::from_string(&*config.compiler())?;

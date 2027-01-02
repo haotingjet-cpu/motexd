@@ -2,15 +2,15 @@
 resolver = "3"
 members = [
     "motexd",
-    "crates/docs",
-    "crates/utils",
+    "crates/motexd-util-template",
+    "crates/motexd-utils",
     "crates/motexd-util-terminal",
     "crates/motexd-util-support"
 , "crates/motexd-util-tracker"]
 
 [workspace.dependencies]
-docs = {path = "crates/docs"}
-utils = {path = "crates/utils"}
+motexd-util-template = {path = "crates/motexd-util-template"}
+motexd-utils = {path = "crates/motexd-utils"}
 motexd-util-terminal = {path = "crates/motexd-util-terminal"}
 motexd-util-support = {path = "crates/motexd-util-support"}
 motexd-util-tracker = {path = "crates/motexd-util-tracker"}
@@ -22,3 +22,10 @@ sha2 = "0.11.3"
 [workspace.lints.clippy]
 unwrap_used = "deny"
 expect_used = "deny"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

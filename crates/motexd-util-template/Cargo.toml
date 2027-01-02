@@ -1,10 +1,10 @@
 [package]
-name = "docs"
+name = "motexd-util-template"
 version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-utils = {workspace = true}
+motexd-utils = {workspace = true}
 motexd-util-support = {workspace = true}
 
 serde = { version = "1.0.230", features = ["derive"] }

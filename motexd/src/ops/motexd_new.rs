@@ -1,11 +1,13 @@
 use crate::GlobalContext;
 use crate::context::project::ProjectConfiguration;
+use motexd_utils::{
+    construct::construct,
+    path::{AbsPathBuf, PathUtils, RelPath, RelPathBuf},
+};
 use std::error::Error;
 use std::fs::{File, OpenOptions};
 use std::io::Write;
 use std::process::Command;
-use utils::construct::construct;
-use utils::path::{AbsPathBuf, PathUtils, RelPath, RelPathBuf};
 
 pub struct NewOptions {
     pub parent_folder: AbsPathBuf,
@@ -71,7 +73,7 @@ fn create_files(opts: &NewOptions) -> Result<(), Box<dyn Error>> {
 }
 
 pub fn construct_toml_file(toml_file: &mut File, name: &str) -> Result<(), Box<dyn Error>> {
-    use docs::create_defalt_template;
+    use motexd_util_template::create_defalt_template;
     let defalt_toml = create_defalt_template(name);
 
     toml_file.write_all(defalt_toml?.as_bytes())?;
@@ -105,14 +107,14 @@ fn check_to_init_git(project_path: &AbsPathBuf) -> Result<(), Box<dyn Error>> {
 }
 
 pub fn construct_gitignore(gitignore_file: &mut File) -> Result<(), Box<dyn Error>> {
-    use docs::defalt_template::GITIGNORE_TEMPLATE;
+    use motexd_util_template::defalt_template::GITIGNORE_TEMPLATE;
 
     gitignore_file.write_all(GITIGNORE_TEMPLATE.as_bytes())?;
     Ok(())
 }
 
 pub fn create_main_tex(tex_file: &mut File) -> Result<(), Box<dyn Error>> {
-    use docs::defalt_template::MAIN_TEX_TEMPLATE;
+    use motexd_util_template::defalt_template::MAIN_TEX_TEMPLATE;
     tex_file.write_all(MAIN_TEX_TEMPLATE.as_bytes())?;
     Ok(())
 }

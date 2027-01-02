@@ -1,10 +1,10 @@
 use clap::ArgMatches;
 use motexd_util_terminal::Shell;
-use std::{error::Error, sync::OnceLock};
-use utils::{
+use motexd_utils::{
     Pipe,
     path::{AbsPathBuf, RelPath},
 };
+use std::{error::Error, sync::OnceLock};
 
 use project::ProjectConfiguration;
 

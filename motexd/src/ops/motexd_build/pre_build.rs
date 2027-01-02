@@ -1,10 +1,10 @@
+use motexd_utils::{Istr, construct::construct, path::RelPath};
 use std::{
     error::Error,
     fmt::Display,
     fs::{File, OpenOptions},
     io::Write,
 };
-use utils::{Istr, construct::construct, path::RelPath};
 
 use super::GlobalContext;
 

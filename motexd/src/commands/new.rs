@@ -1,7 +1,5 @@
 use std::path::PathBuf;
 
-use utils::path::{AbsPath, RelPath};
-
 use super::command_prelude::*;
 use crate::ops;
 

@@ -4,8 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-docs = {workspace = true}
-utils = {workspace = true}
+motexd-util-template = {workspace = true}
+motexd-utils = {workspace = true}
 clap = {workspace = true}
 sha2 = {workspace = true}
 motexd-util-terminal = {workspace = true}

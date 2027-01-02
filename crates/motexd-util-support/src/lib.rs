@@ -1,8 +1,8 @@
+use motexd_utils::Istr;
 use std::{
     error::Error,
     fmt::{self, Display, Write},
 };
-use utils::Istr;
 
 #[derive(Debug)]
 pub struct DependentPackage {

@@ -44,7 +44,7 @@ impl GlobalContext {
     }
 
     pub fn init_project(&self) -> Result<&Self, Box<dyn Error>> {
-        let abs_path = self.cwd.join(RelPath::new("Motexd.toml").unwrap());
+        let abs_path = self.cwd.join(RelPath::from_static("Motexd.toml"));
         let project_config = ProjectConfiguration::init_from_path(abs_path)?;
 
         self.project_config

@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use utils::path::{AbsPathBuf, RelPath};
+use utils::path::{AbsPath, RelPath};
 
 use super::command_prelude::*;
 use crate::ops;
@@ -30,12 +30,19 @@ pub fn exec(gctx: &GlobalContext, arg_matches: &ArgMatches) -> Result<(), Box<dy
 
     let abs_path_parent = {
         let abs_path = if path.is_absolute() {
-            AbsPathBuf::new(&path).unwrap()
+            AbsPath::new(&path)
+                .ok_or("包含非法路徑資訊")?
+                .to_abs_path_buf()
         } else {
-            gctx.cwd.join(RelPath::new(&path).unwrap())
+            // 以確保不是 abs
+            gctx.cwd
+                .join(RelPath::new(&path).ok_or("包含非法路徑資訊")?)
         };
 
-        abs_path.parent().unwrap().to_abs_path_buf()
+        abs_path
+            .parent()
+            .ok_or("無法取得 parent")?
+            .to_abs_path_buf()
     };
 
     let with_git = !(arg_matches

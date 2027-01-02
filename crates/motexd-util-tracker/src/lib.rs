@@ -90,7 +90,7 @@ impl Tracker {
         match bib_backend {
             Some(BibBackend::Bibtex) => {
                 let aux_path =
-                    temp_dir_path.join(RelPath::new(&format!("{}.aux", entry_name)).unwrap());
+                    temp_dir_path.join(RelPath::from_static(&format!("{}.aux", entry_name)));
                 if !aux_path.is_file() {
                     return Ok(None);
                 }
@@ -115,7 +115,7 @@ impl Tracker {
             }
             Some(BibBackend::Biber) => {
                 let bcf_path =
-                    temp_dir_path.join(RelPath::new(&format!("{}.bcf", entry_name)).unwrap());
+                    temp_dir_path.join(RelPath::from_static(&format!("{}.bcf", entry_name)));
                 if !bcf_path.as_path().is_file() {
                     return Ok(None);
                 }
@@ -164,7 +164,7 @@ fn get_all_to_track_file_path(parent_dir: &AbsPath, entry_name: &str) -> Vec<Abs
     TRACK_FILE_EXTENSION_LIST
         .iter()
         .filter_map(|ext| {
-            let path = parent_dir.join(RelPath::new(&format!("{}.{}", entry_name, ext)).unwrap());
+            let path = parent_dir.join(RelPath::from_static(&format!("{}.{}", entry_name, ext)));
             if path.as_path().is_file() {
                 Some(path)
             } else {

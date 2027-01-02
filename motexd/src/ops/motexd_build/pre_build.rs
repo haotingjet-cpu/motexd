@@ -54,7 +54,7 @@ pub fn create_use_package_from_depency(gctx: &GlobalContext) -> Result<File, Box
     if let Some(p) = gctx.project_config.get() {
         let temp_dir = gctx.cwd.join(&p.temp_dir_path);
 
-        let use_package_file_path = temp_dir.join(RelPath::new("use_package.tex").unwrap());
+        let use_package_file_path = temp_dir.join(RelPath::from_static("use_package.tex"));
 
         let file = OpenOptions::new()
             .create(true)

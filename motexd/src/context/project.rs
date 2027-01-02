@@ -52,10 +52,7 @@ impl ProjectConfiguration {
         let compiler = SupportedCompiler::from_string(&*config.compiler())?;
 
         let project = ProjectConfiguration {
-            path: path
-                .parent()
-                .and_then(|p| Some(p.to_abs_path_buf()))
-                .ok_or("what?")?,
+            path: path.parent().map(|p| p.to_abs_path_buf()).ok_or("what?")?,
             name: config.name(),
             version: config.version(),
             authors: config.authors(),
@@ -65,7 +62,7 @@ impl ProjectConfiguration {
             temp_dir_path: config
                 .cache_dir_path()
                 .unwrap_or_else(|| "./motexd".to_owned())
-                .pipe(|s| RelPathBuf::new(s))
+                .pipe(RelPathBuf::new)
                 .ok_or("what?")?,
             bib_path: config.bib_path(),
             bib_backend: config
@@ -75,12 +72,12 @@ impl ProjectConfiguration {
             entry: config
                 .entry()
                 .unwrap_or_else(|| "./src/main.tex".to_owned())
-                .pipe(|s| RelPathBuf::new(s))
+                .pipe(RelPathBuf::new)
                 .ok_or("what?")?,
             dist: config
                 .dist()
                 .unwrap_or_else(|| "./dist".to_owned())
-                .pipe(|s| RelPathBuf::new(s))
+                .pipe(RelPathBuf::new)
                 .ok_or("what?")?,
         };
 
@@ -121,7 +118,7 @@ impl ProjectConfiguration {
             f_print(colerize("entry       ", self.entry.display()));
             f_print(colerize("shell_escape", if self.shell_escape { "true" } else { "false" }).to_string());
         if let Some(backend) = &self.bib_backend {
-            f_print(colerize("bib backend ", &backend.to_string()).to_string());
+            f_print(colerize("bib backend ", backend.to_string()).to_string());
             f_print(colerize("bib path    ", &("[".to_owned() + &self.bib_path.join(", ") + "]")).to_string());
         };
             f_print(format!("{}","╰─────────────────────────────────────────╯".bright_cyan()));

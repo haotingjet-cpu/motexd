@@ -16,9 +16,10 @@ pub struct NewOptions {
 pub fn new(_: &GlobalContext, opts: &NewOptions) -> Result<(), Box<dyn Error>> {
     create_files(opts)?;
 
-    let project = ProjectConfiguration::new(&opts.name, opts.parent_folder.to_owned()).unwrap();
+    let project = ProjectConfiguration::new(&opts.name, opts.parent_folder.to_owned())
+        .ok_or("project config 無法建立")?;
 
-    let name = RelPathBuf::new(&opts.name).unwrap();
+    let name = RelPathBuf::new(&opts.name).ok_or("非法專案路徑")?;
 
     let project_path = opts.parent_folder.join(&name);
 
@@ -26,13 +27,11 @@ pub fn new(_: &GlobalContext, opts: &NewOptions) -> Result<(), Box<dyn Error>> {
         check_to_init_git(&project_path)?;
     }
 
-    let mut toml_file =
-        open_opts().open(project_path.join(RelPath::new("Motexd.toml").unwrap()))?;
+    let mut toml_file = open_opts().open(project_path.join(RelPath::from_static("Motexd.toml")))?;
 
     construct_toml_file(&mut toml_file, &project.name)?;
 
-    let mut main_tex_file =
-        open_opts().open(project_path.join(RelPath::new("src/main.tex").unwrap()))?;
+    let mut main_tex_file = open_opts().open(project_path.join(&project.entry))?;
 
     create_main_tex(&mut main_tex_file)?;
 
@@ -50,7 +49,9 @@ fn create_files(opts: &NewOptions) -> Result<(), Box<dyn Error>> {
         return Err("{opts.parent_folder} is not exist".into());
     }
 
-    let project_path = opts.parent_folder.join(RelPath::new(&opts.name).unwrap());
+    let project_path = opts
+        .parent_folder
+        .join(RelPath::from_static(opts.name.as_str()));
 
     if project_path.exists() {
         return Err("專案 已存在".into());
@@ -60,9 +61,9 @@ fn create_files(opts: &NewOptions) -> Result<(), Box<dyn Error>> {
     construct(
         &project_path,
         vec![
-            &RelPath::new("dist").unwrap(),
-            &RelPath::new("motexd").unwrap(),
-            &RelPath::new("src").unwrap(),
+            &RelPath::from_static("dist"),
+            &RelPath::from_static("motexd"),
+            &RelPath::from_static("src"),
         ],
         vec![],
     )?;
@@ -95,7 +96,7 @@ fn check_to_init_git(project_path: &AbsPathBuf) -> Result<(), Box<dyn Error>> {
         cmd.output()?;
 
         let mut gitignore_file =
-            open_opts().open(project_path.join(&RelPathBuf::new(".gitignore").unwrap()))?;
+            open_opts().open(project_path.join(RelPath::from_static(".gitignore")))?;
 
         construct_gitignore(&mut gitignore_file)?;
     }

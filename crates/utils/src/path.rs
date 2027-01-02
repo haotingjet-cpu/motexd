@@ -56,6 +56,12 @@ impl RelPath {
         }
     }
 
+    /// 新增時以確保必然成功，例如 AbsPath::new("lala") 這種
+    pub fn from_static(s: &str) -> &Self {
+        #[allow(clippy::unwrap_used)]
+        Self::new(s).unwrap()
+    }
+
     pub fn join(&self, oth: &RelPath) -> RelPathBuf {
         RelPathBuf {
             path: self.path.join(&oth.path),
@@ -135,6 +141,12 @@ impl AbsPath {
         } else {
             None
         }
+    }
+
+    /// 新增時以確保必然成功，例如 AbsPath::new("lala") 這種
+    pub fn unwrap_new(s: &str) -> &Self {
+        #[allow(clippy::unwrap_used)]
+        Self::new(s).unwrap()
     }
 
     pub fn join(&self, oth: &RelPath) -> AbsPathBuf {

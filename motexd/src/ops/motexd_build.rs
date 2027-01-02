@@ -122,9 +122,9 @@ fn cmd_run(gctx: &GlobalContext, mut cmd: Command) -> Result<(), Box<dyn Error>>
 }
 
 fn move_pdf(temp_dir: &AbsPath, dist_dir: &AbsPath) -> Result<(), Box<dyn Error>> {
-    fs::create_dir_all(&dist_dir)?;
+    fs::create_dir_all(dist_dir)?;
 
-    for entry in fs::read_dir(&temp_dir)? {
+    for entry in fs::read_dir(temp_dir)? {
         let entry = entry?;
         let path = entry.path();
 
@@ -133,7 +133,7 @@ fn move_pdf(temp_dir: &AbsPath, dist_dir: &AbsPath) -> Result<(), Box<dyn Error>
             && ext.eq_ignore_ascii_case("pdf")
             && let Some(file_name) = path.file_name()
         {
-            let dest_path = dist_dir.join(RelPath::new(file_name).unwrap());
+            let dest_path = dist_dir.join(RelPath::new(file_name).ok_or("非法路徑名稱")?);
 
             if fs::rename(&path, &dest_path).is_err() {
                 fs::copy(&path, &dest_path)?;
@@ -145,7 +145,7 @@ fn move_pdf(temp_dir: &AbsPath, dist_dir: &AbsPath) -> Result<(), Box<dyn Error>
 }
 
 fn build_cmd(gctx: &GlobalContext, temp_dir: &AbsPath, watch: bool) -> Result<(), Box<dyn Error>> {
-    let path = temp_dir.join(RelPath::new(".latexmkrc").unwrap());
+    let path = temp_dir.join(RelPath::from_static(".latexmkrc"));
 
     let mut cmd = Command::new("latexmk");
 
@@ -179,7 +179,7 @@ fn get_build_cmd_without_latexmk(
         }
         _ => {
             cmd.arg(format!("-output-directory={}", tmp_dir.display()));
-            cmd.arg(&project.entry.as_path());
+            cmd.arg(project.entry.as_path());
         }
     }
     Ok(cmd)
@@ -190,7 +190,7 @@ fn write_latexmkrc_file(
     temp_dir_path: &AbsPath,
     view: bool,
 ) -> Result<(), Box<dyn Error>> {
-    let mut f = File::create(temp_dir_path.join(RelPath::new(".latexmkrc").unwrap()))?;
+    let mut f = File::create(temp_dir_path.join(RelPath::from_static(".latexmkrc")))?;
 
     let latexxmkrc_word = {
         let pdf_mode = Istr::from(format!("$pdf_mode = {};", p.compiler.pdf_mode_num()));
